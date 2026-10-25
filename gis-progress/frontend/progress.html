@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>열배관공사 공정률 관리</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css" />
+  <style>
+    :root { --line: #ddd; --accent: #c8102e; --text: #222; --muted: #888; --plan: #e03131; --done: #2f9e44; --blue: #1971c2; --ora: #e8590c; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #eceff1; color: var(--text); font-family: "맑은 고딕", "Malgun Gothic", sans-serif; font-size: 13px; }
+    .title-bar { border-bottom: 2px solid var(--accent); background: #fff; display: flex; align-items: center; gap: 14px; }
+    .page-title { background: var(--accent); color: #fff; padding: 9px 22px; font-size: 15px; font-weight: 700; }
+    .title-bar .sub { color: var(--muted); font-size: 12px; }
+    .wrap { display: grid; grid-template-rows: minmax(300px, 1fr) auto; gap: 10px; padding: 10px; height: calc(100% - 41px); }
+    .panel { background: #fff; border: 1px solid var(--line); min-height: 0; position: relative; }
+    #map { width: 100%; height: 100%; min-height: 300px; }
+    .top { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 10px; min-height: 0; }
+    .log { display: flex; flex-direction: column; }
+    .log h3 { margin: 0; padding: 9px 12px; font-size: 13px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+    .log-body { padding: 8px 10px; overflow: auto; flex: 1; }
+    .log-item { border: 1px solid var(--line); border-left: 4px solid var(--done); padding: 6px 9px; margin-bottom: 6px; font-size: 12px; line-height: 1.6; }
+    .log-item .d { font-weight: 700; } .log-item .q { color: var(--done); font-weight: 700; float: right; }
+    .log-item .m { color: #555; white-space: pre-wrap; } .log-item a { color: #c8102e; cursor: pointer; font-size: 11px; float: right; margin-left: 8px; }
+    .log-item.working { border-left-color: var(--ora); } .log-item.working .q { color: var(--ora); }
+    .cat { display: inline-block; font-size: 13px; font-weight: 700; color: #fff; background: #495057; padding: 1px 10px; border-radius: 4px; margin-right: 6px; }
+    .cat-sel { font: inherit; font-size: 13px; font-weight: 700; color: #fff; background: #495057; border: none; border-radius: 4px; padding: 2px 4px; margin-right: 6px; cursor: pointer; }
+    .stt-sel { font: inherit; font-size: 11px; font-weight: 700; border-radius: 10px; padding: 1px 4px; border: 1px solid; cursor: pointer; }
+    .stt-sel.done { color: #1b6e30; border-color: #8ce99a; background: #ebfbee; } .stt-sel.working { color: #b34700; border-color: #ffc078; background: #fff4e6; }
+    .stt { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; border: 1px solid; }
+    .stt.done { color: #1b6e30; border-color: #8ce99a; background: #ebfbee; } .stt.working { color: #b34700; border-color: #ffc078; background: #fff4e6; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+    .chip { border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 2px 9px; font: inherit; font-size: 11px; cursor: pointer; }
+    .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; } .chip b { font-weight: 400; opacity: .75; margin-left: 3px; }
+    .thumbs { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; clear: both; } .thumbs img { width: 62px; height: 62px; object-fit: cover; border: 1px solid var(--line); cursor: pointer; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; }
+    .gallery figure { margin: 0; } .gallery img { width: 100%; height: 120px; object-fit: cover; cursor: pointer; border: 1px solid var(--line); } .gallery figcaption { font-size: 11px; color: #666; }
+    .dlg-head { cursor: move; user-select: none; }
+    .log-sum { background: #f5f6f7; padding: 7px 10px; font-size: 12px; border-bottom: 1px solid var(--line); }
+    .mode { display: flex; gap: 6px; margin: 6px 0; } .mode label { flex: 1; border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; cursor: pointer; margin: 0; font-weight: 400; }
+    .mode input { width: auto; margin-right: 4px; } .mode label.on { border-color: var(--accent); background: #fff5f5; font-weight: 700; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .calc { background: #ebfbee; border: 1px solid #b2f2bb; padding: 7px 10px; margin-top: 8px; font-size: 12px; }
+    .pick-bar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: #c8102e; color: #fff; padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 13px; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+    .pick-bar a { color: #fff; margin-left: 12px; cursor: pointer; text-decoration: underline; font-weight: 400; }
+    .dlg-body label { display: block; margin: 9px 0 3px; font-weight: 600; color: #555; font-size: 12px; } .dlg-body select { width: 100%; padding: 6px; border: 1px solid var(--line); font: inherit; }
+    @media (max-width: 900px) { .top { grid-template-columns: 1fr; } }
+    .m-open { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; padding: 6px 12px; border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 16px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .m-open:hover { background: var(--accent); color: #fff; }
+    .m-bar { display: none; }
+    body.embed .title-bar { display: none; } body.embed .wrap { height: 100%; }
+    #phone { width: auto; max-width: none; background: transparent; box-shadow: none; overflow: visible; }
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .phone-note { background: #fff; padding: 6px 14px; border-radius: 16px; font-size: 12px; } .phone-note a { margin-left: 10px; color: var(--accent); cursor: pointer; font-weight: 700; }
+    .phone { width: 394px; height: min(800px, 86vh); background: #111; border-radius: 38px; padding: 12px; position: relative; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+    .phone-notch { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #111; border-radius: 0 0 14px 14px; z-index: 2; }
+    .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 28px; background: #fff; }
+    /* ---- 모바일 화면(휴대폰 폭 또는 ?mobile=1): 지도 → 일자별 작업내용 순서로 세로 한 줄, 공정관리표 대신 위쪽에 세부 작업 선택 ---- */
+    body.mobile .title-bar { padding-top: 22px; } body.mobile .page-title { font-size: 14px; padding: 8px 14px; } body.mobile .m-open { display: none; }
+    body.mobile .m-bar { display: block; background: #fff; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    body.mobile .m-bar select { flex: 1; min-width: 0; padding: 8px; font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; }
+    .m-row { display: flex; gap: 6px; margin-bottom: 6px; } .m-row .btn-red { white-space: nowrap; font-size: 12px; padding: 0 10px; }
+    body.mobile .m-rate { margin-top: 6px; font-size: 12px; } .m-rate .bar { height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; margin-top: 4px; display: flex; }
+    .m-rate .bar i { display: block; height: 100%; }
+    body.mobile .wrap { display: block; height: auto; padding: 8px; } body.mobile .top { display: block; }
+    body.mobile #map { height: 300px; min-height: 0; } body.mobile .panel { margin-bottom: 8px; } body.mobile .wrap > .panel:last-child { display: none; }
+    body.mobile .legend { font-size: 10px; padding: 4px 6px; line-height: 1.6; } body.mobile .map-tip { left: 44px; font-size: 11px; }
+    body.mobile .log h3 .btn-red { font-size: 13px; padding: 8px 14px; } body.mobile .log-body { max-height: none; }
+    body.mobile dialog#dlg { width: 96vw; } body.mobile .mode { flex-direction: column; } body.mobile .dlg-body input, body.mobile .dlg-body select, body.mobile .dlg-body textarea { font-size: 15px; padding: 9px; }
+    body.mobile .dlg-foot button { font-size: 14px; padding: 9px 18px; } body.mobile .pop { min-width: 220px; }
+    .legend { position: absolute; right: 10px; bottom: 10px; background: #fff; border: 1px solid var(--line); padding: 7px 10px; font-size: 12px; line-height: 1.9; box-shadow: 0 1px 5px rgba(0,0,0,.2); }
+    .legend i { display: inline-block; width: 26px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: 6px; }
+    .map-tip { position: absolute; left: 50px; top: 10px; background: rgba(255,255,255,.94); border: 1px solid var(--line); padding: 5px 10px; font-size: 12px; color: #555; }
+    /* 공정관리 입력 — 건설공사 통합관리 '공사관리 > 공정관리' 탭과 같은 모양 */
+    .mg { padding: 12px 14px; max-height: 44vh; overflow: auto; }
+    .mg-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mg-ttl { font-size: 14px; font-weight: 700; }
+    .pill { font-size: 11px; background: #fde8ea; color: var(--accent); padding: 3px 12px; border-radius: 20px; font-weight: 600; }
+    .mg-top select { padding: 5px 8px; border: 1px solid var(--line); font: inherit; min-width: 210px; }
+    .btn-red { background: var(--accent); color: #fff; border: none; border-radius: 4px; font: inherit; font-size: 11px; font-weight: 600; padding: 5px 12px; cursor: pointer; }
+    .btn-ghost { background: #fff; color: #555; border: 1px solid var(--line); border-radius: 4px; font: inherit; font-size: 11px; padding: 5px 12px; cursor: pointer; }
+    .sec { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .sec-head { background: #f5f6f7; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .sec-head b { font-size: 12px; } .sec-head .r { font-size: 10px; font-weight: 700; margin-left: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    th { border: 1px solid #ddd; padding: 6px 8px; background: #F8F8F8; white-space: nowrap; }
+    td { border: 1px solid #ddd; padding: 2px 4px; }
+    td.y { background: #FFFDE7; } tr.chk td.y, tr.chk td.g { background: #D1FAE5; }
+    td.num { text-align: right; padding: 4px 8px; font-variant-numeric: tabular-nums; } td.c { text-align: center; }
+    td input[type=text], td input[type=date] { border: 1px solid #ddd; border-radius: 4px; padding: 3px 4px; font: inherit; font-size: 11px; width: 100%; }
+    td.y input[type=text] { border: none; background: transparent; font-weight: 600; }
+    tr.sel td { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
+    .file-btn { display: inline-block; border: 1px solid #ccc; border-radius: 4px; padding: 2px 7px; font-size: 10px; cursor: pointer; background: #fff; white-space: nowrap; margin: 1px; }
+    .file-btn.ok { border-color: var(--done); color: #1b6e30; background: #ebfbee; }
+    .del { background: #FEE2E2; border: none; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; font-size: 12px; color: #DC2626; }
+    .empty { text-align: center; padding: 14px; color: var(--muted); }
+    .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; color: var(--muted); font-size: 11px; }
+    /* 지도 팝업 */
+    .pop { background: #fff; border: 1px solid #bbb; box-shadow: 0 3px 12px rgba(0,0,0,.3); padding: 10px 12px; min-width: 250px; font-size: 12px; border-radius: 6px; }
+    .pop h4 { margin: 0 0 6px; font-size: 13px; color: var(--accent); display: flex; justify-content: space-between; gap: 10px; }
+    .pop h4 a { color: #999; cursor: pointer; font-weight: 400; }
+    .pop .row { display: flex; justify-content: space-between; padding: 2px 0; } .pop .row span:first-child { color: #777; }
+    .pop .acts { display: flex; gap: 6px; margin-top: 8px; } .pop .acts button { flex: 1; }
+    .pop label { display: block; margin: 7px 0 3px; color: #555; font-weight: 600; }
+    .pop select, .pop input { width: 100%; padding: 5px 6px; border: 1px solid var(--line); font: inherit; }
+    .pop .hint { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 6px; }
+    .pop button:disabled { background: #ccc; cursor: not-allowed; }
+    dialog { border: none; padding: 0; width: min(520px, 94vw); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    dialog::backdrop { background: rgba(0,0,0,.45); }
+    .dlg-head { background: var(--accent); color: #fff; padding: 10px 14px; font-weight: 700; }
+    .dlg-body { padding: 12px 14px; } .dlg-body input, .dlg-body textarea { width: 100%; padding: 6px; border: 1px solid var(--line); font: inherit; }
+    .dlg-foot { padding: 10px 14px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 16px; border-radius: 4px; z-index: 99; font-size: 12px; max-width: 80vw; }
+  </style>
+</head>
+<body>
+  <div class="title-bar"><span class="page-title">열배관공사 공정률 관리</span>
+    <span style="flex:1"></span>
+    <button class="m-open" id="btn-mobile" title="현장에서 휴대폰으로 입력하는 화면 예시">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2" width="11" height="20" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/></svg>
+      모바일 ver. 보기</button></div>
+
+  <div class="m-bar" id="m-bar">
+    <div class="m-row"><select id="m-proj" title="공사"></select><button class="btn-red" id="m-new-proj">+ 공사 생성</button></div>
+    <div class="m-row"><select id="m-work" title="세부 작업(블록)"></select><button class="btn-red" id="m-new-work">+ 행 추가</button></div>
+    <div class="m-rate" id="m-rate"></div></div>
+  <div class="wrap">
+    <div class="top">
+    <section class="panel">
+      <div id="map"></div>
+      <div class="map-tip"><b>계획노선 클릭 후 공정률 입력</b></div>
+      <div class="pick-bar" id="pick-bar" hidden></div>
+      <div class="legend">
+        <div><i style="border-color:var(--plan);border-top-style:dashed"></i>계획 (미시공)</div>
+        <div><i style="border-color:var(--ora)"></i>작업 중</div>
+        <div><i style="border-color:var(--done)"></i>시공 완료</div>
+        <div><i style="border-color:#868e96;border-top-width:2px"></i>기존 열수송관</div>
+      </div>
+      <div id="popup" class="pop" hidden></div>
+    </section>
+    <aside class="panel log"><h3><span>일자별 작업내용</span><button class="btn-red" id="btn-log-add">+ 공정률 입력</button></h3>
+      <div class="log-sum" id="log-sum">노선을 선택하세요</div><div class="chips" id="log-chips"></div><div class="log-body" id="log-body"></div></aside>
+    </div>
+
+    <section class="panel"><div class="mg">
+      <div class="mg-top">
+        <span class="mg-ttl">공정관리</span><span class="pill" id="total-rate">전체 공정률 –</span>
+        <select id="proj-select" title="공사(프로젝트)"></select>
+        <button class="btn-red" id="btn-new-proj">+ 공사 생성</button>
+        <button class="btn-ghost" id="btn-del-proj">공사 삭제</button>
+        <span style="flex:1"></span>
+        <button class="btn-ghost" id="btn-export">내보내기 (JSON)</button>
+      </div>
+      <div id="sections"></div>
+      <div class="foot"><span>공정률 = 시공 완료 ÷ 시공길이(관로길이 × 2, 작업 중은 넣지 않음) · 시공 완료는 지도에서 노선을 눌러 [공정률 입력하기] · 저장은 이 브라우저에 자동으로 됩니다</span></div>
+    </div></section>
+  </div>
+
+  <!-- 모바일 화면 예시 — 같은 화면을 휴대폰 폭으로 띄운다(?mobile=1). 실제 모바일 연동은 나중에(2026-10-05 사용자 요청: 지금은 예시만) -->
+  <dialog id="phone"><div class="phone-wrap"><div class="phone-note"><b>모바일 화면 예시</b> — 현장에서 휴대폰으로 같은 내용을 입력하는 모습입니다 <a id="phone-close">✕ 닫기</a></div>
+    <div class="phone"><div class="phone-notch"></div><iframe id="phone-frame" title="모바일 화면 예시"></iframe></div></div></dialog>
+  <input type="file" id="file-cad" accept=".dwg" hidden /><input type="file" id="file-pdf" accept="application/pdf,.pdf" hidden />
+  <dialog id="dlg"><div class="dlg-head" id="dlg-title"></div><div class="dlg-body" id="dlg-body"></div>
+    <div class="dlg-foot"><button class="btn-ghost" id="dlg-cancel">취소</button><button class="btn-red" id="dlg-ok">확인</button></div></dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/ol@9.2.4/dist/ol.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.11.0/dist/proj4.js"></script>
+  <script>
+  /* ------------------------------------------------------------------
+     열배관공사 공정률 관리 (2026-10-05~). 기존 GIS(시설 레이어 사본 data/gis) 위에 계획노선을 올리고 공정을 관리한다.
+     · 입력 화면 = 건설공사 통합관리 '공사관리 > 공정관리' 탭 양식(구역 인입/배관공사/기타 · + 행 추가 · 블록명 · ✓ · 관경 ·
+       관로길이 · 시공길이 · 공정률 · 열공급일정 · 비고)에 파일 업로드(캐드·PDF)와 시공 완료 칸을 더한 것.
+     · 계획노선 = 시공도면(DWG) IP.NO 표의 좌표(B.P → IP.n → E.P)를 직선으로 이은 것. 좌표는 X = 북, Y = 동, EPSG:5186
+       (복정 B-3BL로 확인). DWG는 브라우저가 못 읽어 화면 서버(serve_frontend.py /api/cad-ip → progress/cad_ip.py)가 읽는다.
+     · 시공길이(계획) = 관로길이 × PIPES_PER_ROUTE(공급+회수). 시공 완료는 지도에서 '시작점 + 길이'로 넣고, 노선 위 구간
+       (chainage, 관로 m)으로 보관한다(work.ranges) — 겹치면 합쳐 센다. 공정률 = 시공 완료 ÷ 시공길이.
+     · 저장: 표 = localStorage, 시공도면 PDF = IndexedDB(용량이 커서). 이 브라우저에만 남는다 — 넘길 때는 [내보내기].
+     · 작업 기록(work.logs)에는 작업일자·구분(working 작업 중 / done 시공완료)·카테고리(CATEGORIES)·구간·작업내용·사진 수가 들어간다.
+       사진 파일은 IndexedDB(photo). 사진의 위치정보(EXIF)로 지도에 찍는 기능은 아직 없다(보류).
+     · 모바일 화면 = 같은 파일을 ?mobile=1 또는 좁은 폭으로 열 때(body.mobile). [모바일 ver. 보기]는 그것을 휴대폰 틀 안 iframe으로 보여 주는 예시.
+
+     ■ 건설공사 통합관리 시스템과 합칠 때 (담당자용 — 자세한 것은 progress/README.md)
+       1) 여는 곳: 통합관리 '공사 > 공사관리 > 공정관리'에 [공정률 상세보기] 버튼을 두고 이 파일을 iframe/새 창으로 연다.
+          progress.html?embed=1&project=<공사명>  → embed=1이면 제목 줄을 숨기고, project가 있으면 그 이름의 공사를 고른다(없으면 만든다).
+       2) 내보내는 곳: 저장할 때마다 integrationPayload()로 만든 요약을 parent(또는 opener)에 postMessage 한다 —
+          { type: "gis-progress", project, progressManual: { 인입: [...], 배관공사: [...], 기타: [...] }, totalRate }
+          progressManual의 행 모양은 통합관리 construction.js의 c.progressManual과 같다(block · pipe · len · siGong · heatDate · checked · 비고)
+          + planLen(시공길이 = 관로 × 2) · working(작업 중 m) · rate. 통합관리 쪽 공정률은 siGong ÷ planLen 으로 맞추면 이 화면과 같다.
+       3) 바꿔야 할 곳: 저장소(load/save, fileStore)를 서버 API로 — 지금은 브라우저에만 남아 사람·기기 간 공유가 안 된다.
+          캐드 읽기(api/cad-ip)는 서버에 LibreDWG가 있어야 한다(serve_frontend.py · progress/cad_ip.py 참고).
+  ------------------------------------------------------------------ */
+  const STORE_KEY = "gisMap.progress.v2";
+  const SECTIONS = ["인입", "배관공사", "기타"];
+  const PIPES_PER_ROUTE = 2;
+  // 작업 카테고리(2026-10-05 사용자 지정) · 작업 상태: working = 작업 중(공정률에 안 셈, 지도 주황), done = 시공완료(공정률에 셈, 지도 초록)
+  const CATEGORIES = ["터파기", "배관부설", "용접", "보온", "핫테핑", "예열", "되메우기", "포장"];
+  const STATUS = { working: "작업 중", done: "시공완료" };
+  const VWORLD_API_KEY = "C65E5AC3-2681-3786-8DBC-309416A5A8CE";
+  proj4.defs("EPSG:5186", "+proj=tmerc +lat_0=38 +lon_0=127 +k=1 +x_0=200000 +y_0=600000 +ellps=GRS80 +units=m +no_defs");
+  ol.proj.proj4.register(proj4);
+  const toMap = p => ol.proj.transform([p.y, p.x], "EPSG:5186", "EPSG:3857");   // 도면 표기(X = 북, Y = 동) → 지도
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const fmt = v => (Math.round(v * 10) / 10).toLocaleString("ko-KR");
+  const rateColor = r => r >= 100 ? "var(--done)" : r >= 50 ? "var(--ora)" : "var(--blue)";
+
+  // 예시 — SEC.13 복정지구 B-3BL 시공도면(2025-NRES-13-00-125A) IP.NO 표의 좌표. 전체 미시공으로 시작.
+  const SAMPLE = { projects: [{ id: "p-sample", name: "26년 열배관 건설공사", works: [{
+    id: "w-sample", logs: [], section: "인입", block: "성남복정 B-3BL", pipe: "125A", drawing: "2025-NRES-13-00-125A", cadName: "SEC.13 복정지구 B-3BL.dwg", pdfName: "",
+    heatDate: "", note: "", checked: false, ranges: [],
+    points: [{ name: "B.P", x: 540119.569, y: 212464.708 }, { name: "IP.1", x: 540115.593, y: 212470.830 }, { name: "IP.2", x: 540119.786, y: 212473.553 },
+             { name: "IP.3", x: 540114.885, y: 212481.101 }, { name: "IP.4", x: 540125.787, y: 212488.181 }, { name: "E.P", x: 540123.609, y: 212491.536 }] }] }] };
+  const MOBILE = /[?&]mobile=1/.test(location.search) || window.innerWidth < 600;
+  if (MOBILE) document.body.classList.add("mobile");
+  // 통합관리에서 열 때: ?embed=1 = 제목 줄 숨김, ?project=<공사명> = 그 공사를 고름(없으면 만듦)
+  const QS = new URLSearchParams(location.search);
+  if (QS.get("embed") === "1") document.body.classList.add("embed");
+  let db = load(), curProj = null, curWork = null;
+  function load() {
+    try { const v = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); if (v && Array.isArray(v.projects)) return v; } catch (e) { /* 예시로 */ }
+    return JSON.parse(JSON.stringify(SAMPLE));
+  }
+  const save = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) { toast("저장하지 못했습니다(브라우저 저장소)."); } notifyHost(); };
+  /* ---------- 통합관리 시스템 연동 지점 ----------
+     integrationPayload(): 지금 고른 공사의 공정 내역을 통합관리 공정관리 탭(c.progressManual)과 같은 모양으로 만든다.
+     notifyHost(): 이 화면이 iframe/새 창으로 열려 있으면 저장할 때마다 그 내역을 부모 창에 postMessage 로 보낸다.
+     통합관리 쪽 예: window.addEventListener("message", e => { if (e.data && e.data.type === "gis-progress") { c.progressManual = e.data.progressManual; renderProgressContent(); } }); */
+  function integrationPayload(proj) {
+    proj = proj || curProj; if (!proj) return null;
+    let tp = 0, td = 0;
+    const progressManual = Object.fromEntries(SECTIONS.map(sec => [sec, proj.works.filter(w => w.section === sec).map(w => { const q = qty(w); tp += q.plan; td += q.done;
+      return { block: w.block, pipe: w.pipe, len: +q.route.toFixed(2), planLen: +q.plan.toFixed(2), siGong: +q.done.toFixed(2), working: +q.working.toFixed(2), rate: +q.rate.toFixed(1),
+        heatDate: w.heatDate, checked: !!w.checked, 비고: w.note, drawing: w.drawing || "" }; })]));
+    return { type: "gis-progress", project: proj.name, projectId: proj.id, progressManual, totalRate: +(tp > 0 ? td / tp * 100 : 0).toFixed(1), sentAt: new Date().toISOString() };
+  }
+  function notifyHost() {
+    const host = window.parent !== window ? window.parent : window.opener; if (!host) return;
+    try { const msg = integrationPayload(); if (msg) host.postMessage(msg, "*"); } catch (e) { /* 부모 창이 없거나 닫힘 */ }
+  }
+
+  /* ---------- 시공도면 PDF 보관(IndexedDB) ---------- */
+  // pdf = 시공도면(키: 세부 작업 id), photo = 작업 사진(키: 작업 기록 id, 값: 파일 배열)
+  const idb = new Promise((res, rej) => { const r = indexedDB.open("gisMap.progress.files", 2);
+    r.onupgradeneeded = () => ["pdf", "photo"].forEach(n => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const fileStore = async (name, mode, fn) => { const d = await idb; return new Promise((res, rej) => { const rq = fn(d.transaction(name, mode).objectStore(name)); rq.onsuccess = () => res(rq.result); rq.onerror = () => rej(rq.error); }); };
+  const pdfStore = (mode, fn) => fileStore("pdf", mode, fn);
+  const photosOf = id => fileStore("photo", "readonly", st => st.get(id)).then(v => v || []).catch(() => []);
+  function showPhoto(blob) { const url = URL.createObjectURL(blob); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 120000); }
+
+  /* ---------- 물량 ---------- */
+  // 누적 거리(관로 m): cum[i] = 시작점에서 i번째 점까지
+  function chain(w) { const cum = [0]; for (let i = 1; i < w.points.length; i++) cum.push(cum[i - 1] + Math.hypot(w.points[i].x - w.points[i - 1].x, w.points[i].y - w.points[i - 1].y)); return cum; }
+  // kind "done" = 시공완료 구간만, "all" = 작업 중 포함 전체
+  function merged(w, kind) {
+    const rs = (w.logs || []).filter(l => kind === "all" || l.status !== "working").map(l => [l.from, l.to]).concat(w.ranges || []).map(r => [Math.min(r[0], r[1]), Math.max(r[0], r[1])]).sort((a, b) => a[0] - b[0]), out = [];
+    rs.forEach(r => { const last = out[out.length - 1]; if (last && r[0] <= last[1] + 1e-6) last[1] = Math.max(last[1], r[1]); else out.push(r.slice()); });
+    return out;
+  }
+  function qty(w) {
+    const cum = chain(w), route = cum[cum.length - 1] || 0, plan = route * PIPES_PER_ROUTE;
+    const len = k => merged(w, k).reduce((s, r) => s + (r[1] - r[0]), 0) * PIPES_PER_ROUTE;
+    const done = len("done"), working = Math.max(0, len("all") - done);   // 작업 중 = 손댄 구간 가운데 아직 완료 아닌 길이
+    return { route, plan, done, working, rate: plan > 0 ? done / plan * 100 : 0 };
+  }
+  // 노선 위 거리 d(관로 m) 지점의 지도 좌표
+  function coordAt(w, cum, d) {
+    let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
+    const a = toMap(w.points[i - 1]), b = toMap(w.points[i]), len = cum[i] - cum[i - 1] || 1, t = Math.max(0, Math.min(1, (d - cum[i - 1]) / len));
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  }
+
+  /* ---------- 지도 ---------- */
+  const planSrc = new ol.source.Vector(), doneSrc = new ol.source.Vector(), ptSrc = new ol.source.Vector();
+  const basemap = new ol.layer.Tile({ source: new ol.source.XYZ({ url: "https://api.vworld.kr/req/wmts/1.0.0/" + VWORLD_API_KEY + "/Base/{z}/{y}/{x}.png", maxZoom: 19, crossOrigin: "anonymous" }) });
+  const osm = new ol.layer.Tile({ source: new ol.source.OSM(), visible: false });
+  let tileErr = 0;   // VWorld 키는 등록된 주소에서만 — 실패하면 OpenStreetMap으로
+  basemap.getSource().on("tileloaderror", () => { if (++tileErr === 4) { basemap.setVisible(false); osm.setVisible(true); } });
+  const existing = new ol.layer.Vector({ source: new ol.source.Vector({ url: "data/gis/heat_pipe.geojson",
+      format: new ol.format.GeoJSON({ dataProjection: "EPSG:4326", featureProjection: "EPSG:3857" }) }),
+    style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#868e96", width: 2 }) }) });
+  const planLayer = new ol.layer.Vector({ source: planSrc, style: f => [
+    new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#fff", width: f.get("sel") ? 11 : 8 }) }),
+    new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#e03131", width: f.get("sel") ? 6 : 4, lineDash: [10, 7] }) })] });
+  const workSrc = new ol.source.Vector();
+  const workLayer = new ol.layer.Vector({ source: workSrc, style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#e8590c", width: 7 }) }) });
+  const doneLayer = new ol.layer.Vector({ source: doneSrc, style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: "#2f9e44", width: 7 }) }) });
+  const ptLayer = new ol.layer.Vector({ source: ptSrc, style: f => new ol.style.Style({
+    image: new ol.style.Circle({ radius: 6, fill: new ol.style.Fill({ color: "#fff" }), stroke: new ol.style.Stroke({ color: "#e03131", width: 2.5 }) }),
+    text: new ol.style.Text({ text: f.get("name"), offsetY: -15, font: "bold 11px 'Malgun Gothic'", fill: new ol.style.Fill({ color: "#c8102e" }), stroke: new ol.style.Stroke({ color: "#fff", width: 3 }) }) }) });
+  const popupEl = document.getElementById("popup");
+  const overlay = new ol.Overlay({ element: popupEl, positioning: "bottom-center", offset: [0, -14], stopEvent: true, autoPan: { margin: 20 } });
+  const map = new ol.Map({ target: "map", layers: [basemap, osm, existing, planLayer, workLayer, doneLayer, ptLayer], overlays: [overlay],
+    view: new ol.View({ center: ol.proj.fromLonLat([127.141, 37.4604]), zoom: 18 }) });
+  popupEl.hidden = false;
+
+  function drawMap(fit) {
+    planSrc.clear(); doneSrc.clear(); workSrc.clear(); ptSrc.clear();
+    if (!curProj) return;
+    const ext = ol.extent.createEmpty();
+    curProj.works.forEach(w => {
+      if (w.points.length < 2) return;
+      const cum = chain(w), line = new ol.Feature({ geometry: new ol.geom.LineString(w.points.map(toMap)), workId: w.id, sel: w === curWork });
+      planSrc.addFeature(line);
+      // 구간 선 = 시작·끝 지점 + 그 사이 꺾이는 점. 작업 중(주황)을 먼저 깔고 시공완료(초록)를 위에 덮는다.
+      [["all", workSrc], ["done", doneSrc]].forEach(([kind, src]) => merged(w, kind).forEach(r => {
+        const cs = [coordAt(w, cum, r[0])]; cum.forEach((c, i) => { if (c > r[0] && c < r[1]) cs.push(toMap(w.points[i])); }); cs.push(coordAt(w, cum, r[1]));
+        src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString(cs) }));
+      }));
+      w.points.forEach((p, i) => ptSrc.addFeature(new ol.Feature({ geometry: new ol.geom.Point(toMap(p)), name: p.name, workId: w.id, idx: i })));
+      if (w === curWork) ol.extent.extend(ext, line.getGeometry().getExtent());
+    });
+    if (fit && !ol.extent.isEmpty(ext)) map.getView().fit(ext, { padding: [90, 90, 90, 90], maxZoom: 20 });
+  }
+  const workOf = id => curProj.works.find(w => w.id === id);
+  // 노선 위에서 가장 가까운 지점의 거리(시점부터 관로 m)
+  function chainageAt(w, coord) {
+    const cum = chain(w); let best = [1e18, 0];
+    for (let i = 1; i < w.points.length; i++) {
+      const a = toMap(w.points[i - 1]), b = toMap(w.points[i]), dx = b[0] - a[0], dy = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((coord[0] - a[0]) * dx + (coord[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      const d = Math.hypot(coord[0] - (a[0] + dx * t), coord[1] - (a[1] + dy * t));
+      if (d < best[0]) best = [d, cum[i - 1] + (cum[i] - cum[i - 1]) * t];
+    }
+    return best[1];
+  }
+  // 거리 → '가까운 점 이름(+m)' 표기
+  function labelAt(w, d) {
+    const cum = chain(w); let i = 0; while (i < cum.length - 1 && cum[i + 1] <= d + 0.05) i++;
+    const off = d - cum[i];
+    return w.points[i].name + (off > 0.05 ? " +" + fmt(off) + "m" : "");
+  }
+  let picking = null;   // 지도에서 두 지점 찍기: { w, pts: [거리…], done(from, to) }
+  const pickLayer = new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: 50, style: new ol.style.Style({
+    image: new ol.style.Circle({ radius: 7, fill: new ol.style.Fill({ color: "#2f9e44" }), stroke: new ol.style.Stroke({ color: "#fff", width: 2.5 }) }) }) });
+  map.addLayer(pickLayer);
+  function startPick(w, done) {
+    picking = { w, pts: [], done }; closePop(); pickLayer.getSource().clear();
+    const bar = document.getElementById("pick-bar"); bar.hidden = false;
+    bar.innerHTML = '① 시공을 <u>시작한 지점</u>을 노선 위에서 누르세요 <a data-cancel="1">취소</a>';
+    bar.onclick = e => { if (e.target.dataset.cancel) endPick(); };
+  }
+  function endPick() { picking = null; document.getElementById("pick-bar").hidden = true; pickLayer.getSource().clear(); }
+  map.on("singleclick", evt => {
+    if (picking) {
+      const w = picking.w, d = chainageAt(w, evt.coordinate), cum = chain(w);
+      picking.pts.push(d); pickLayer.getSource().addFeature(new ol.Feature({ geometry: new ol.geom.Point(coordAt(w, cum, d)) }));
+      if (picking.pts.length === 1) { document.getElementById("pick-bar").innerHTML = '② 시공이 <u>끝난 지점</u>을 누르세요 (시작: ' + esc(labelAt(w, d)) + ') <a data-cancel="1">취소</a>'; return; }
+      const done = picking.done, a = Math.min(picking.pts[0], picking.pts[1]), b = Math.max(picking.pts[0], picking.pts[1]);
+      endPick(); return done(a, b);
+    }
+    const ln = map.forEachFeatureAtPixel(evt.pixel, x => x, { hitTolerance: 8, layerFilter: l => l === planLayer || l === ptLayer });
+    if (ln) { curWork = workOf(ln.get("workId")); render(false); return popWork(curWork, evt.coordinate); }
+    closePop();
+  });
+  map.on("pointermove", evt => { map.getTargetElement().style.cursor = picking ? "crosshair" : map.hasFeatureAtPixel(evt.pixel, { hitTolerance: 7, layerFilter: l => l === planLayer || l === ptLayer }) ? "pointer" : ""; });
+  const closePop = () => overlay.setPosition(undefined);
+
+  // 계획노선(선) 팝업 — 공정 현황 + [시공도면 보기] [사진 보기]
+  function popWork(w, coord) {
+    const q = qty(w);
+    popupEl.innerHTML = "<h4><span>" + esc(w.block) + " · " + esc(w.pipe) + '</span><a data-x="1">✕</a></h4>' +
+      '<div class="row"><span>도면번호</span><span>' + esc(w.drawing || "–") + "</span></div>" +
+      '<div class="row"><span>관로길이 / 시공길이</span><span>' + fmt(q.route) + " / " + fmt(q.plan) + " m</span></div>" +
+      '<div class="row"><span>시공 완료</span><span><b>' + fmt(q.done) + ' m</b> · <b style="color:' + rateColor(q.rate) + '">' + q.rate.toFixed(1) + "%</b></span></div>" +
+      '<div class="row"><span>작업 중</span><span><b style="color:var(--ora)">' + fmt(q.working) + ' m</b></span></div>' +
+      '<div class="row"><span>열공급일정</span><span>' + esc(w.heatDate || "–") + "</span></div>" +
+      '<div class="acts"><button class="btn-red" data-act="input" style="background:#2f9e44">공정률 입력하기</button></div>' +
+      '<div class="acts"><button class="btn-red" data-act="pdf">시공도면 보기</button><button class="btn-red" data-act="photo">사진 보기</button></div>' +
+      '<div class="hint">' + (w.pdfName ? "도면: " + esc(w.pdfName) : "아직 올린 시공도면(PDF)이 없습니다 — 아래 표의 [PDF]로 올리세요.") + "</div>";
+    popupEl.onclick = e => { if (e.target.dataset.x) closePop(); if (e.target.dataset.act === "pdf") openPdf(w); if (e.target.dataset.act === "photo") openGallery(w); if (e.target.dataset.act === "input") { closePop(); openInput(w, { at: chainageAt(w, coord) }); } };
+    overlay.setPosition(coord);
+  }
+  async function openPdf(w) {
+    const blob = await pdfStore("readonly", s => s.get(w.id)).catch(() => null);
+    if (!blob) return toast("올린 시공도면(PDF)이 없습니다 — 공정관리표의 [PDF]로 올려 주세요.");
+    const url = URL.createObjectURL(blob); window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 120000);
+  }
+  /* ---------- 공정률 입력(작업일자 · 시공 구간 · 작업내용) ----------
+     구간 넣는 방법 3가지(2026-10-05 사용자 요청으로 제안): ① 지도에서 시작·끝 두 지점 찍기 ② 시점·종점을 점 이름으로 선택
+     ③ 시점 + 방향 + 시공길이. 어느 방법이든 '노선 위 구간(시점부터 관로 m)'으로 바뀌어 작업 기록(work.logs)에 쌓인다. */
+  function openInput(w, preset) {
+    const cum = chain(w), total = cum[cum.length - 1], last = w.points.length - 1;
+    const st = Object.assign({ mode: "map", from: null, to: null, at: null, status: "done", cat: "", editId: null, date: new Date().toLocaleDateString("sv-SE"), memo: "" }, preset || {});
+    // 시점·종점 목록 — 노선에서 누른 자리(st.at)가 있으면 맨 위에 '누른 지점'으로(IP 점이 아니어도 시작점이 될 수 있게)
+    const ptOpts = (sel, useAt) => (st.at != null ? '<option value="at"' + (useAt ? " selected" : "") + ">지도에서 누른 지점 — " + esc(labelAt(w, st.at)) + "</option>" : "") +
+      w.points.map((p, i) => '<option value="' + i + '"' + (i === sel && !(useAt && st.at != null) ? " selected" : "") + ">" + esc(p.name) + " (관로 " + fmt(cum[i]) + "m)</option>").join("");
+    const chOf = v => (v === "at" ? st.at : cum[Number(v)]);
+    const modeBtn = (v, t) => '<label class="' + (st.mode === v ? "on" : "") + '"><input type="radio" name="in-mode" value="' + v + '"' + (st.mode === v ? " checked" : "") + ">" + t + "</label>";
+    openDlg((st.editId ? "작업내용 수정 — " : "공정률 입력 — ") + w.block + " " + w.pipe,
+      '<div class="two"><div><label>작업일자</label><input type="date" id="in-date" value="' + esc(st.date) + '"></div>' +
+      "<div><label>노선</label><input value=\"관로 " + fmt(total) + "m · 시공길이 " + fmt(total * PIPES_PER_ROUTE) + 'm" readonly style="background:#f5f6f7"></div></div>' +
+      '<div class="two"><div><label>작업 구분</label><div class="mode" id="in-status">' +
+        Object.entries(STATUS).map(([k, t]) => '<label class="' + (st.status === k ? "on" : "") + '"><input type="radio" name="in-status" value="' + k + '"' + (st.status === k ? " checked" : "") + ">" + t + "</label>").join("") + "</div></div>" +
+      '<div><label>작업 카테고리</label><select id="in-cat"><option value="">— 선택하세요 —</option>' + CATEGORIES.map(c => "<option" + (c === st.cat ? " selected" : "") + ">" + c + "</option>").join("") + "</select></div></div>" +
+      "<label>시공한 구간 넣는 방법</label><div class=\"mode\">" + modeBtn("map", "① 지도에서 두 지점 찍기") + modeBtn("pts", "② 시점·종점 선택") + modeBtn("len", "③ 시점 + 시공길이") + "</div>" +
+      '<div id="in-mode-body"></div><div class="calc" id="in-calc"></div>' +
+      '<label>작업내용</label><textarea id="in-memo" rows="3" placeholder="예: 125A 배관 부설 및 용접, 되메우기">' + esc(st.memo) + "</textarea>" +
+      '<label>사진 (여러 장 가능' + (st.editId ? " — 고르면 기존 사진에 더해집니다" : "") + ')</label><input type="file" id="in-photo" accept="image/*" multiple>' +
+      '<div class="hint" style="color:#888;font-size:11px;margin-top:3px">작업 중이면 공정률에는 넣지 않고 지도에 주황색으로 표시합니다. 시공완료로 다시 입력하면 초록색으로 바뀝니다.</div>',
+      () => {
+        const r = current(); if (!r) { toast("시공한 구간을 먼저 정해 주세요."); return false; }
+        const date = document.getElementById("in-date").value; if (!date) { toast("작업일자를 넣어 주세요."); return false; }
+        if (!document.getElementById("in-cat").value) { toast("작업 카테고리를 골라 주세요(터파기·배관부설·용접 …)."); document.getElementById("in-cat").focus(); return false; }
+        const files = Array.from(document.getElementById("in-photo").files || []);
+        const status = (document.querySelector('input[name="in-status"]:checked') || {}).value || "done";
+        const old = st.editId ? (w.logs || []).find(l => l.id === st.editId) : null;
+        const entry = Object.assign(old || { id: "l-" + uid(), photos: 0 }, { date, status, cat: document.getElementById("in-cat").value, from: +r[0].toFixed(3), to: +r[1].toFixed(3),
+          memo: document.getElementById("in-memo").value.trim() });
+        if (!old) (w.logs = w.logs || []).push(entry);
+        if (files.length) {   // 수정할 때 고른 사진은 기존 사진 뒤에 더한다
+          entry.photos = (entry.photos || 0) + files.length;
+          photosOf(entry.id).then(prev => fileStore("photo", "readwrite", s2 => s2.put(prev.concat(files), entry.id))).then(() => renderLog()).catch(err => toast("사진을 저장하지 못했습니다: " + err.message));
+        }
+        save(); render(false);
+        toast(date + " · " + entry.cat + " · " + STATUS[status] + " · " + labelAt(w, r[0]) + " → " + labelAt(w, r[1]) + " " + fmt((r[1] - r[0]) * PIPES_PER_ROUTE) + "m — 공정률 " + qty(w).rate.toFixed(1) + "%");
+      });
+    const body = document.getElementById("in-mode-body");
+    const keep = () => { st.date = document.getElementById("in-date").value; st.memo = document.getElementById("in-memo").value; st.cat = document.getElementById("in-cat").value;
+      st.status = (document.querySelector('input[name="in-status"]:checked') || {}).value || st.status; };
+    document.querySelectorAll('input[name="in-status"]').forEach(r => r.onchange = () => document.querySelectorAll("#in-status label").forEach(l => l.classList.toggle("on", l.querySelector("input").checked)));
+    function current() {   // 지금 입력으로 정해지는 구간 [시작, 끝] (관로 m)
+      if (st.mode === "map") return st.from != null && st.to != null && st.to > st.from ? [st.from, st.to] : null;
+      if (st.mode === "pts") { const a = chOf(document.getElementById("in-a").value), b = chOf(document.getElementById("in-b").value); return a === b ? null : [Math.min(a, b), Math.max(a, b)]; }
+      const at = chOf(document.getElementById("in-a").value), dir = Number(document.getElementById("in-dir").value), v = Number(document.getElementById("in-len").value);
+      if (!(v > 0)) return null;
+      const d = Math.min(v / PIPES_PER_ROUTE, dir > 0 ? total - at : at);
+      return d > 0 ? (dir > 0 ? [at, at + d] : [at - d, at]) : null;
+    }
+    function calc() { const r = current(), el = document.getElementById("in-calc");
+      el.innerHTML = r ? "구간 <b>" + esc(labelAt(w, r[0])) + " → " + esc(labelAt(w, r[1])) + "</b> · 관로 " + fmt(r[1] - r[0]) + "m · <b>시공 " + fmt((r[1] - r[0]) * PIPES_PER_ROUTE) + "m</b>"
+        : "구간이 아직 정해지지 않았습니다."; }
+    function drawMode() {
+      if (st.mode === "map") body.innerHTML = '<button class="btn-red" id="in-pick" style="width:100%;padding:8px">' + (st.from != null ? "지도에서 다시 찍기" : "지도에서 시작·끝 지점 찍기") + '</button><div class="hint" style="color:#888;font-size:11px;margin-top:4px">누르면 이 창이 잠시 닫히고, 노선 위에서 시작 지점과 끝 지점을 차례로 누르면 다시 열립니다(IP 점이 아니어도 노선 위 어디든 됩니다).</div>';
+      if (st.mode === "pts") body.innerHTML = '<div class="two"><div><label>시점</label><select id="in-a">' + ptOpts(0, true) + '</select></div><div><label>종점</label><select id="in-b">' + ptOpts(last) + "</select></div></div>";
+      if (st.mode === "len") body.innerHTML = '<div class="two"><div><label>시점</label><select id="in-a">' + ptOpts(0, true) + '</select></div><div><label>방향</label><select id="in-dir"><option value="1">종점(' + esc(w.points[last].name) + ') 쪽으로</option><option value="-1">시점(' + esc(w.points[0].name) + ") 쪽으로</option></select></div></div>" +
+        '<label>시공길이 (m) — 시공길이 ' + PIPES_PER_ROUTE + "m = 관로 1m</label><input type=\"number\" id=\"in-len\" min=\"0\" step=\"0.1\" placeholder=\"예: 20\">";
+      const pick = document.getElementById("in-pick");
+      if (pick) pick.onclick = () => { keep(); dlg.close(); startPick(w, (a, b) => openInput(w, Object.assign(st, { from: a, to: b }))); };
+      body.oninput = calc; body.onchange = calc; calc();
+    }
+    document.getElementById("dlg-body").querySelectorAll('input[name="in-mode"]').forEach(r => r.onchange = () => { keep(); st.mode = r.value;
+      document.querySelectorAll('.mode label').forEach(l => { if (l.querySelector('input[name="in-mode"]')) l.classList.toggle("on", l.querySelector("input").checked); }); drawMode(); });
+    drawMode();
+  }
+  // 오른쪽 '일자별 작업내용' — 선택한 노선의 작업 기록(최근 날짜부터). 위쪽 칩으로 작업 카테고리별로 본다.
+  let logCat = "";   // "" = 전체
+  function renderLog() {
+    const sum = document.getElementById("log-sum"), body = document.getElementById("log-body"), chips = document.getElementById("log-chips"), w = curWork;
+    document.getElementById("btn-log-add").disabled = !w || w.points.length < 2;
+    if (!w) { sum.textContent = "노선을 선택하세요"; body.innerHTML = ""; chips.innerHTML = ""; return; }
+    const q = qty(w), all = (w.logs || []).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+    sum.innerHTML = "<b>" + esc(w.block || "(블록명 없음)") + " " + esc(w.pipe) + '</b><br><span class="stt done">시공완료</span> ' + fmt(q.done) + " / " + fmt(q.plan) + 'm · <b style="color:' + rateColor(q.rate) + '">' + q.rate.toFixed(1) +
+      '%</b> &nbsp;<span class="stt working">작업 중</span> ' + fmt(q.working) + "m";
+    const cnt = c => all.filter(l => (l.cat || "") === c).length;
+    chips.innerHTML = '<button class="chip' + (logCat === "" ? " on" : "") + '" data-cat="">전체<b>' + all.length + "</b></button>" +
+      CATEGORIES.map(c => '<button class="chip' + (logCat === c ? " on" : "") + '" data-cat="' + c + '">' + c + "<b>" + cnt(c) + "</b></button>").join("");
+    const logs = all.filter(l => !logCat || l.cat === logCat);
+    body.innerHTML = logs.map(l => { const st = l.status === "working" ? "working" : "done";
+      return '<div class="log-item ' + st + '" data-log="' + l.id + '"><a data-del="' + l.id + '">삭제</a><a data-mod="' + l.id + '" style="color:#1971c2">수정</a><span class="q">' + fmt((l.to - l.from) * PIPES_PER_ROUTE) + 'm</span>' +
+        '<select class="cat-sel" data-edit="cat" title="작업 카테고리 바꾸기">' + (CATEGORIES.includes(l.cat) ? "" : "<option selected>" + esc(l.cat || "미지정") + "</option>") +
+          CATEGORIES.map(c => "<option" + (c === l.cat ? " selected" : "") + ">" + c + "</option>").join("") + "</select>" +
+        '<select class="stt-sel ' + st + '" data-edit="status" title="작업 중 / 시공완료 바꾸기">' + Object.entries(STATUS).map(([k, t]) => '<option value="' + k + '"' + (k === st ? " selected" : "") + ">" + t + "</option>").join("") + "</select><br>" +
+        '<span class="d">' + esc(l.date) + "</span> · " + esc(labelAt(w, l.from)) + " → " + esc(labelAt(w, l.to)) + " (관로 " + fmt(l.to - l.from) + "m)" +
+        (l.memo ? '<div class="m">' + esc(l.memo) + "</div>" : "") + (l.photos ? '<div class="thumbs" data-thumbs="' + l.id + '">사진 ' + l.photos + "장…</div>" : "") + "</div>"; }).join("") ||
+      '<p class="empty">' + (all.length ? "이 카테고리의 작업 기록이 없습니다." : "아직 작업 기록이 없습니다.<br>지도에서 노선을 누르고 [공정률 입력하기]") + "</p>";
+    body.querySelectorAll("[data-thumbs]").forEach(async box => { const files = await photosOf(box.dataset.thumbs); box.innerHTML = "";
+      files.forEach(f => { const img = document.createElement("img"); img.src = URL.createObjectURL(f); img.title = f.name; img.onclick = () => showPhoto(f); box.appendChild(img); }); });
+  }
+  document.getElementById("log-body").onchange = e => { const f = e.target.dataset.edit, item = e.target.closest("[data-log]"); if (!f || !item || !curWork) return;
+    const l = curWork.logs.find(x => x.id === item.dataset.log); if (!l) return; l[f] = e.target.value; save(); render(false); };
+  document.getElementById("log-chips").onclick = e => { const c = e.target.closest("[data-cat]"); if (!c) return; logCat = c.dataset.cat; renderLog(); };
+  document.getElementById("log-body").onclick = e => { const mod = e.target.dataset.mod;
+    if (mod && curWork) { const l = curWork.logs.find(x => x.id === mod);   // 수정 — 같은 입력창에 지금 값을 채워 연다
+      return openInput(curWork, { editId: l.id, mode: "map", from: l.from, to: l.to, date: l.date, memo: l.memo || "", status: l.status === "working" ? "working" : "done", cat: l.cat || "" }); }
+    const id = e.target.dataset.del; if (!id || !curWork) return;
+    if (!confirm("이 작업 기록을 지울까요? 공정률도 함께 줄어듭니다.")) return;
+    curWork.logs = curWork.logs.filter(l => l.id !== id); fileStore("photo", "readwrite", s2 => s2.delete(id)).catch(() => {}); save(); render(false); };
+  // 노선 팝업 [사진 보기] — 그 노선의 작업 기록에 올린 사진 모두
+  async function openGallery(w) {
+    const logs = (w.logs || []).filter(l => l.photos), items = [];
+    for (const l of logs) (await photosOf(l.id)).forEach(f => items.push({ l, f }));
+    if (!items.length) return toast("올린 사진이 없습니다 — [공정률 입력하기]에서 사진을 함께 올릴 수 있습니다.");
+    openDlg("현장 사진 — " + w.block + " (" + items.length + "장)", '<div class="gallery" id="gal"></div>', () => {});
+    const gal = document.getElementById("gal");
+    items.forEach(it => { const fig = document.createElement("figure"), img = document.createElement("img"); img.src = URL.createObjectURL(it.f); img.onclick = () => showPhoto(it.f);
+      const cap = document.createElement("figcaption"); cap.textContent = it.l.date + " · " + (it.l.cat || "") + " · " + STATUS[it.l.status === "working" ? "working" : "done"]; fig.append(img, cap); gal.appendChild(fig); });
+  }
+  // 모바일 화면 위쪽 — 세부 작업 선택과 공정률 막대(표 대신)
+  function renderMobileBar() {
+    const sel = document.getElementById("m-work"), rate = document.getElementById("m-rate");
+    if (!curProj) { document.getElementById("m-proj").innerHTML = "<option value=''>공사를 생성하세요</option>"; sel.innerHTML = ""; rate.innerHTML = ""; return; }
+    document.getElementById("m-proj").innerHTML = db.projects.map(pj => '<option value="' + pj.id + '"' + (pj === curProj ? " selected" : "") + ">" + esc(pj.name) + "</option>").join("");
+    sel.innerHTML = curProj.works.map(w => '<option value="' + w.id + '"' + (w === curWork ? " selected" : "") + ">[" + esc(w.section) + "] " + esc(w.block || "(블록명 없음)") + " " + esc(w.pipe) +
+      (w.points.length > 1 ? "" : " — 계획노선 없음") + "</option>").join("") || "<option value=''>세부 작업이 없습니다 — [+ 행 추가]</option>";
+    if (!curWork) { rate.innerHTML = ""; return; }
+    const q = qty(curWork), pd = q.plan ? q.done / q.plan * 100 : 0, pw = q.plan ? q.working / q.plan * 100 : 0;
+    rate.innerHTML = "시공완료 <b>" + fmt(q.done) + "m</b> · 작업 중 <b>" + fmt(q.working) + "m</b> / " + fmt(q.plan) + 'm · <b style="color:' + rateColor(q.rate) + '">' + q.rate.toFixed(1) +
+      '%</b><div class="bar"><i style="width:' + pd + '%;background:var(--done)"></i><i style="width:' + pw + '%;background:var(--ora)"></i></div>';
+  }
+  document.getElementById("m-work").onchange = e => { curWork = workOf(e.target.value); closePop(); render(true); };
+  document.getElementById("m-proj").onchange = e => { curProj = db.projects.find(x => x.id === e.target.value) || null; curWork = null; closePop(); render(true); };
+  document.getElementById("m-new-proj").onclick = () => document.getElementById("btn-new-proj").click();
+  // 모바일 [+ 행 추가] — 표의 한 줄을 한 화면에서(구역 · 블록명 · 관경 · 캐드 · PDF, 캐드가 없으면 좌표 직접)
+  document.getElementById("m-new-work").onclick = () => {
+    if (!curProj) return toast("공사를 먼저 생성하세요.");
+    openDlg("공정관리 행 추가",
+      "<label>구역</label><select id=\"nw-sec\">" + SECTIONS.map(x => "<option>" + x + "</option>").join("") + "</select>" +
+      '<label>블록명</label><input id="nw-block" placeholder="예: 성남복정 B-3BL">' +
+      '<label>관경</label><input id="nw-pipe" placeholder="예: 125A">' +
+      '<label>시공도면 캐드 (DWG) — 계획노선 좌표를 읽습니다</label><input type="file" id="nw-cad" accept=".dwg">' +
+      '<label>시공도면 PDF (선택)</label><input type="file" id="nw-pdf" accept="application/pdf,.pdf">' +
+      '<label>또는 좌표 직접 입력 (한 줄에 이름 X Y)</label><textarea id="nw-pts" rows="3" placeholder="B.P 540119.569 212464.708&#10;E.P 540123.609 212491.536"></textarea>',
+      () => {
+        const block = document.getElementById("nw-block").value.trim(); if (!block) { toast("블록명을 넣어 주세요."); return false; }
+        const w = { id: "w-" + uid(), section: document.getElementById("nw-sec").value, block, pipe: document.getElementById("nw-pipe").value.trim(), drawing: "", cadName: "", pdfName: "",
+          heatDate: "", note: "", checked: false, ranges: [], logs: [], points: [] };
+        const cad = document.getElementById("nw-cad").files[0], pdf = document.getElementById("nw-pdf").files[0], pts = [];
+        document.getElementById("nw-pts").value.split(/\r?\n/).forEach(line => { const m = line.trim().match(/^(\S+)[\s,]+(-?[\d.]+)[\s,]+(-?[\d.]+)$/); if (m) pts.push({ name: m[1], x: Number(m[2]), y: Number(m[3]) }); });
+        curProj.works.push(w); curWork = w; save(); render(false);
+        (async () => {
+          try {
+            if (pdf) { await pdfStore("readwrite", st => st.put(pdf, w.id)); w.pdfName = pdf.name; }
+            if (cad) { toast("캐드 도면에서 IP 좌표를 읽는 중…");
+              const r = await fetch("/api/cad-ip", { method: "POST", body: cad }), j = await r.json().catch(() => ({ error: "서버가 응답하지 않습니다." }));
+              if (!r.ok || j.error || !j.tables.length) throw new Error(j.error || "도면에서 IP.NO 좌표표를 찾지 못했습니다.");
+              const tb = j.tables.slice().sort((a, b) => b.points.length - a.points.length)[0]; w.cadName = cad.name; setPoints(w, tb.points, tb.drawing);
+              toast("행 추가 — " + block + " · 관로 " + fmt(qty(w).route) + "m (전체 미시공)");
+            } else if (pts.length >= 2) { setPoints(w, pts); toast("행 추가 — " + block + " · 관로 " + fmt(qty(w).route) + "m (전체 미시공)"); }
+            else toast("행을 추가했습니다 — 계획노선(캐드 또는 좌표)은 나중에 넣을 수 있습니다.");
+          } catch (err) { toast("계획노선을 읽지 못했습니다: " + err.message); }
+          save(); render(true);
+        })();
+      });
+  };
+  // [모바일 ver. 보기] — 같은 화면을 휴대폰 틀 안에 띄운다. 닫으면 거기서 입력한 내용을 이 화면에 다시 읽는다(저장소 공유).
+  const phone = document.getElementById("phone");
+  document.getElementById("btn-mobile").onclick = () => { document.getElementById("phone-frame").src = "progress.html?mobile=1"; phone.showModal(); };
+  document.getElementById("phone-close").onclick = () => phone.close();
+  phone.addEventListener("close", () => { document.getElementById("phone-frame").src = "about:blank"; db = load(); curProj = curWork = null; render(false); });
+  document.getElementById("btn-log-add").onclick = () => curWork && openInput(curWork);
+
+  /* ---------- 공정관리표 ---------- */
+  function render(fit) {
+    const sel = document.getElementById("proj-select");
+    sel.innerHTML = db.projects.map(p => '<option value="' + p.id + '">' + esc(p.name) + "</option>").join("") || "<option value=''>공사를 생성하세요</option>";
+    if (!curProj || !db.projects.includes(curProj)) curProj = db.projects[0] || null;
+    if (curProj) sel.value = curProj.id;
+    if (curProj && curWork && !curProj.works.includes(curWork)) curWork = null;
+    if (curProj && !curWork) curWork = curProj.works.find(w => w.points.length > 1) || null;
+    const box = document.getElementById("sections");
+    if (!curProj) { box.innerHTML = '<p class="empty">[+ 공사 생성]으로 공사를 먼저 만드세요 (예: 26년 열배관 건설공사)</p>'; document.getElementById("total-rate").textContent = "전체 공정률 –"; drawMap(false); renderLog(); return; }
+    let tp = 0, td = 0, h = "";
+    SECTIONS.forEach(sec => {
+      const rows = curProj.works.filter(w => w.section === sec);
+      let sp = 0, sd = 0; rows.forEach(w => { const q = qty(w); sp += q.plan; sd += q.done; }); tp += sp; td += sd;
+      const sr = sp > 0 ? sd / sp * 100 : null;
+      h += '<div class="sec"><div class="sec-head"><div><b>' + sec + "</b>" + (sr == null ? '<span class="r" style="color:#999">-</span>' : '<span class="r" style="color:' + rateColor(sr) + '">' + sr.toFixed(1) + "%</span>") +
+        '</div><button class="btn-red" data-add="' + sec + '">+ 행 추가</button></div><div style="overflow-x:auto"><table><thead><tr>' +
+        "<th style='width:150px'>블록명</th><th style='width:30px'>✓</th><th style='width:70px'>관경</th><th>파일 업로드</th><th>관로길이(m)</th><th>시공길이(m)</th><th>작업 중(m)</th><th>시공 완료(m)</th><th>공정률</th><th style='width:110px'>열공급일정</th><th style='min-width:140px'>비고</th><th style='width:28px'></th></tr></thead><tbody>" +
+        (rows.map(w => { const q = qty(w), has = w.points.length > 1;
+          return '<tr data-work="' + w.id + '" class="' + (w.checked ? "chk " : "") + (w === curWork ? "sel" : "") + '">' +
+            '<td class="y"><input type="text" data-f="block" value="' + esc(w.block) + '" placeholder="블록명 (예: 성남복정 B-3BL)"></td>' +
+            '<td class="c g"><input type="checkbox" data-f="checked"' + (w.checked ? " checked" : "") + "></td>" +
+            '<td class="y"><input type="text" data-f="pipe" value="' + esc(w.pipe) + '" placeholder="예) 125A" style="text-align:center"></td>' +
+            '<td class="c"><span class="file-btn' + (has ? " ok" : "") + '" data-up="cad" title="시공도면 캐드(DWG) — IP.NO 좌표를 읽어 계획노선을 그립니다">' + (has ? "✓ 캐드" : "캐드(DWG)") + "</span>" +
+              '<span class="file-btn' + (w.pdfName ? " ok" : "") + '" data-up="pdf" title="시공도면 PDF — 지도에서 노선을 눌러 볼 수 있습니다">' + (w.pdfName ? "✓ PDF" : "PDF") + "</span>" +
+              (has ? ' <a href="#" data-act="go" style="font-size:10px">지도</a>' : ' <a href="#" data-act="manual" style="font-size:10px;color:#888">좌표 직접</a>') + "</td>" +
+            '<td class="num y">' + (has ? fmt(q.route) : "–") + '</td><td class="num y">' + (has ? fmt(q.plan) : "–") + '</td><td class="num" style="color:var(--ora)">' + (has ? fmt(q.working) : "–") + '</td><td class="num g"><b>' + (has ? fmt(q.done) : "–") + "</b></td>" +
+            '<td class="c" style="font-weight:700;color:' + rateColor(q.rate) + '">' + (has ? q.rate.toFixed(1) + "%" : "–") + "</td>" +
+            '<td><input type="date" data-f="heatDate" value="' + esc(w.heatDate) + '"></td><td><input type="text" data-f="note" value="' + esc(w.note) + '" placeholder="비고"></td>' +
+            '<td class="c"><button class="del" data-act="del">✕</button></td></tr>'; }).join("") ||
+          '<tr><td colspan="12" class="empty">+ 행 추가 버튼으로 입력하세요</td></tr>') + "</tbody></table></div></div>";
+    });
+    box.innerHTML = h;
+    document.getElementById("total-rate").textContent = "전체 공정률 " + (tp > 0 ? (td / tp * 100).toFixed(1) : "0.0") + "%";
+    drawMap(fit); renderLog(); renderMobileBar();
+  }
+  const secBox = document.getElementById("sections");
+  let upTarget = null;
+  secBox.onclick = e => {
+    const add = e.target.closest("[data-add]");
+    if (add) { const w = { id: "w-" + uid(), section: add.dataset.add, block: "", pipe: "", drawing: "", cadName: "", pdfName: "", heatDate: "", note: "", checked: false, ranges: [], logs: [], points: [] };
+      curProj.works.push(w); save(); render(false); const inp = secBox.querySelector('tr[data-work="' + w.id + '"] input[data-f="block"]'); if (inp) inp.focus(); return; }
+    const tr = e.target.closest("tr[data-work]"); if (!tr) return;
+    const w = workOf(tr.dataset.work), up = e.target.closest("[data-up]"), act = e.target.closest("[data-act]");
+    if (up) { upTarget = w; document.getElementById(up.dataset.up === "cad" ? "file-cad" : "file-pdf").click(); return; }
+    if (!act) return; e.preventDefault();
+    if (act.dataset.act === "go") { curWork = w; closePop(); render(true); }
+    if (act.dataset.act === "manual") manualPoints(w);
+    if (act.dataset.act === "del" && confirm("'" + (w.block || "이 행") + "'을(를) 지울까요?")) { curProj.works.splice(curProj.works.indexOf(w), 1); pdfStore("readwrite", s => s.delete(w.id)).catch(() => {}); if (curWork === w) curWork = null; closePop(); save(); render(false); }
+  };
+  secBox.onchange = e => { const tr = e.target.closest("tr[data-work]"), f = e.target.dataset.f; if (!tr || !f) return;
+    const w = workOf(tr.dataset.work); w[f] = e.target.type === "checkbox" ? e.target.checked : e.target.value; save(); if (f === "checked") render(false); };
+
+  // 계획노선 좌표 반영 — 새로 올리면 전체 미시공으로
+  function setPoints(w, pts, drawing) {
+    const ll = ol.proj.transform([pts[0].y, pts[0].x], "EPSG:5186", "EPSG:4326");
+    if (ll[1] < 33 || ll[1] > 39 || ll[0] < 124 || ll[0] > 132) throw new Error("좌표가 우리나라 밖으로 나옵니다 — 도면 좌표계를 확인해 주세요.");
+    w.points = pts; w.ranges = []; w.logs = []; if (drawing) w.drawing = drawing;
+    curWork = w; save(); render(true);
+  }
+  document.getElementById("file-cad").onchange = async e => { const f = e.target.files[0], w = upTarget; e.target.value = ""; if (!f || !w) return;
+    toast("캐드 도면에서 IP 좌표를 읽는 중…");
+    try {
+      const r = await fetch("/api/cad-ip", { method: "POST", body: f });
+      const j = await r.json().catch(() => ({ error: "서버가 응답하지 않습니다." }));
+      if (!r.ok || j.error) throw new Error(j.error || "읽지 못했습니다.");
+      if (!j.tables.length) throw new Error("도면에서 IP.NO 좌표표(B.P · IP · E.P)를 찾지 못했습니다.");
+      const tb = j.tables.slice().sort((a, b) => b.points.length - a.points.length)[0];
+      w.cadName = f.name; setPoints(w, tb.points, tb.drawing);
+      toast("계획노선 반영 — " + (tb.drawing || f.name) + " · 좌표 " + tb.points.length + "점 · 관로 " + fmt(qty(w).route) + "m (전체 미시공)" + (j.tables.length > 1 ? " · 도면에 좌표표 " + j.tables.length + "개 중 가장 긴 것" : ""));
+    } catch (err) { toast("캐드 좌표를 읽지 못했습니다: " + err.message + " — PC 화면 서버(run.bat)에서만 됩니다. [좌표 직접]으로 넣을 수도 있습니다."); }
+  };
+  document.getElementById("file-pdf").onchange = async e => { const f = e.target.files[0], w = upTarget; e.target.value = ""; if (!f || !w) return;
+    try { await pdfStore("readwrite", s => s.put(f, w.id)); w.pdfName = f.name; save(); render(false); toast("시공도면 PDF를 올렸습니다 — 지도에서 노선을 누르면 [시공도면 보기]로 열립니다."); }
+    catch (err) { toast("PDF를 저장하지 못했습니다: " + err.message); } };
+
+  /* ---------- 대화상자(공사 생성 · 좌표 직접 입력) ---------- */
+  const dlg = document.getElementById("dlg"); let dlgOk = null;
+  function openDlg(title, body, onOk) { document.getElementById("dlg-title").textContent = title; document.getElementById("dlg-body").innerHTML = body; dlgOk = onOk; if (!dlg.open) { dlgPos = [0, 0]; placeDlg(); dlg.showModal(); } }
+  document.getElementById("dlg-cancel").onclick = () => dlg.close();
+  // 제목 줄을 마우스로 끌면 창이 움직인다(지도를 가리지 않게). 열 때마다 가운데로 되돌린다.
+  let dlgPos = [0, 0];
+  const placeDlg = () => { dlg.style.transform = "translate(" + dlgPos[0] + "px," + dlgPos[1] + "px)"; };
+  dlg.querySelector(".dlg-head").addEventListener("pointerdown", e => {
+    const start = [e.clientX - dlgPos[0], e.clientY - dlgPos[1]], head = e.currentTarget; head.setPointerCapture(e.pointerId);
+    const move = ev => { dlgPos = [ev.clientX - start[0], ev.clientY - start[1]]; placeDlg(); };
+    const up = () => { head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); };
+    head.addEventListener("pointermove", move); head.addEventListener("pointerup", up);
+  });
+  document.getElementById("dlg-ok").onclick = () => { if (dlgOk && dlgOk() !== false) dlg.close(); };
+  document.getElementById("btn-new-proj").onclick = () => openDlg("공사 생성", '<label>공사명</label><input id="p-name" placeholder="예: 27년 열배관 건설공사">', () => {
+    const name = document.getElementById("p-name").value.trim(); if (!name) { toast("공사명을 넣어 주세요."); return false; }
+    curProj = { id: "p-" + uid(), name, works: [] }; db.projects.push(curProj); curWork = null; closePop(); save(); render(false); });
+  document.getElementById("btn-del-proj").onclick = () => { if (!curProj || !confirm("'" + curProj.name + "' 공사와 그 안의 세부 작업을 모두 지울까요?")) return;
+    curProj.works.forEach(w => pdfStore("readwrite", s => s.delete(w.id)).catch(() => {})); db.projects.splice(db.projects.indexOf(curProj), 1); curProj = curWork = null; closePop(); save(); render(true); };
+  document.getElementById("proj-select").onchange = e => { curProj = db.projects.find(p => p.id === e.target.value) || null; curWork = null; closePop(); render(true); };
+  function manualPoints(w) {
+    openDlg("계획노선 좌표 직접 입력", "<label>시공도면 IP.NO 표를 그대로 (한 줄에 이름 X Y, B.P부터 E.P까지)</label>" +
+      '<textarea id="m-pts" rows="7" placeholder="B.P 540119.569 212464.708&#10;IP.1 540115.593 212470.830&#10;E.P 540123.609 212491.536">' + esc(w.points.map(p => p.name + " " + p.x + " " + p.y).join("\n")) + "</textarea>", () => {
+      const pts = []; document.getElementById("m-pts").value.split(/\r?\n/).forEach(line => { const m = line.trim().match(/^(\S+)[\s,]+(-?[\d.]+)[\s,]+(-?[\d.]+)$/); if (m) pts.push({ name: m[1], x: Number(m[2]), y: Number(m[3]) }); });
+      if (pts.length < 2) { toast("좌표가 2점 이상 필요합니다."); return false; }
+      try { setPoints(w, pts); } catch (err) { toast(err.message); return false; } });
+  }
+  // 내보내기(파일) — integrationPayload()와 같은 행 모양을 공사마다. progressManual은 건설공사 통합관리 공정관리 탭의 행 모양(block·pipe·len·siGong·heatDate·checked·비고) + 계획 시공길이(planLen)
+  document.getElementById("btn-export").onclick = () => {
+    const out = { exportedAt: new Date().toISOString(), note: "열배관공사 공정률 관리 — 좌표는 도면 표기(X=북, Y=동, EPSG:5186). len = 관로길이, planLen = 시공길이(관로×2), siGong = 시공 완료(m), logs = 일자별 작업 기록(from~to = 시점부터 관로 m, status working=작업 중/done=시공완료, cat=작업 카테고리). 사진·PDF는 파일이라 내보내기에 없음",
+      projects: db.projects.map(p => ({ ...p, progressManual: Object.fromEntries(SECTIONS.map(sec => [sec, p.works.filter(w => w.section === sec).map(w => { const q = qty(w);
+        return { block: w.block, pipe: w.pipe, len: +q.route.toFixed(2), planLen: +q.plan.toFixed(2), siGong: +q.done.toFixed(2), rate: +q.rate.toFixed(1), heatDate: w.heatDate, checked: !!w.checked, 비고: w.note }; })])) })) };
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" }));
+    a.download = "공정률관리_" + new Date().toISOString().slice(0, 10).replace(/-/g, "") + ".json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  let toastTimer = null;
+  function toast(msg) { const old = document.querySelector(".toast"); if (old) old.remove(); const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+    document.body.appendChild(el); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 6000); }
+  window.__progressDebug = { get db() { return db; }, integrationPayload, qty, map, planSrc, doneSrc, workSrc, ptSrc, coordAt, chain };
+
+  // ?project=<공사명> — 통합관리의 공사와 이름으로 잇는다(임시 규칙: 나중에 공사 id로 바꿀 것)
+  if (QS.get("project")) { const name = QS.get("project");
+    curProj = db.projects.find(x => x.name === name); if (!curProj) { curProj = { id: "p-" + uid(), name, works: [] }; db.projects.push(curProj); save(); } }
+  render(true);
+  notifyHost();   // 열자마자 지금 내역을 한 번 보낸다
+  </script>
+</body>
+</html>

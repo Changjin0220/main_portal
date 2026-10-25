@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>공정률 관리 인계 매뉴얼</title><style>
+:root{--accent:#c8102e;--ink:#212529;--muted:#5f6b76;--line:#dee2e6;--bg:#f1f3f5;--card:#fff;--code:#f6f8fa;--soft:#fff4e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e9ecef;--muted:#adb5bd;--line:#3a4047;--bg:#16191d;--card:#1f2428;--code:#2a3036;--soft:#3a2a17}}
+:root[data-theme="dark"]{--ink:#e9ecef;--muted:#adb5bd;--line:#3a4047;--bg:#16191d;--card:#1f2428;--code:#2a3036;--soft:#3a2a17}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"맑은 고딕","Malgun Gothic",system-ui,sans-serif;font-size:15px;line-height:1.75}
+.top{background:var(--card);border-bottom:3px solid var(--accent);padding:18px 24px}
+.top h1{margin:0;font-size:22px}.top p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;max-width:1280px;margin:0 auto;padding:18px}
+nav{position:sticky;top:14px;align-self:start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:13px;max-height:calc(100vh - 28px);overflow:auto}
+nav b{display:block;margin-bottom:6px;color:var(--accent)}nav ul{list-style:none;margin:0;padding-left:0}nav ul ul{padding-left:14px}
+nav a{color:var(--ink);text-decoration:none;display:block;padding:2px 0}nav a:hover{color:var(--accent)}
+main{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 28px 28px;min-width:0}
+h2{font-size:19px;border-bottom:2px solid var(--accent);padding-bottom:4px;margin:30px 0 12px;scroll-margin-top:12px}
+h3{font-size:16px;margin:22px 0 8px;color:var(--accent);scroll-margin-top:12px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}th{background:var(--code);white-space:nowrap}
+code{background:var(--code);padding:1px 5px;border-radius:3px;font-family:Consolas,"D2Coding",monospace;font-size:13px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.55}pre code{background:none;padding:0}
+strong{color:var(--ink)}li{margin:3px 0}
+main>p:first-of-type{background:var(--soft);border-left:4px solid var(--accent);padding:10px 14px}
+@media (max-width:900px){.layout{grid-template-columns:1fr}nav{position:static;max-height:none}main{padding:8px 16px 20px}}
+@media print{nav{display:none}.layout{display:block}}
+</style></head><body><div class="top"><h1>열배관공사 공정률 관리 — 인계 문서</h1><p>건설공사 통합관리 시스템에 합칠 담당자용 · 원본: progress/README.md</p></div><div class="layout"><nav><b>목차</b><div class="toc">
+<ul>
+<li><a href="#1">1. 한눈에 보기</a></li>
+<li><a href="#2">2. 실행해 보기</a></li>
+<li><a href="#3">3. 화면 기능</a></li>
+<li><a href="#4">4. 구조</a><ul>
+<li><a href="#4-1">4-1. 파일</a></li>
+<li><a href="#4-2-dwg">4-2. 캐드(DWG) 좌표 읽기</a></li>
+<li><a href="#4-3">4-3. 데이터 모양</a></li>
+</ul>
+</li>
+<li><a href="#5">5. 통합관리 시스템에 합치는 방법</a><ul>
+<li><a href="#5-1">5-1. [공정률 상세보기]로 이 화면 열기</a></li>
+<li><a href="#5-2">5-2. 공정 내역 받기</a></li>
+<li><a href="#5-3">5-3. 저장을 서버로 옮기기 (꼭 필요)</a></li>
+<li><a href="#5-4">5-4. 모바일</a></li>
+</ul>
+</li>
+<li><a href="#6">6. 아직 안 된 것 · 확인이 필요한 것</a></li>
+</ul>
+</div>
+</nav><main>
+<p>작성 2026-10-05. 이 문서는 <strong>건설공사 통합관리 시스템</strong>(http://35.254.145.252:8080/)에 이 기능을 합칠 담당자를 위한 것입니다.
+먼저 "1. 한눈에 보기"와 "5. 통합관리 시스템에 합치는 방법"을 읽으면 됩니다.</p>
+<h2 id="1">1. 한눈에 보기</h2>
+<p>GIS 지도 위에 열배관 공사의 <strong>계획노선</strong>을 올리고, 지도에서 <strong>시공한 구간</strong>을 입력해 공정률을 관리하는 화면입니다.</p>
+<ul>
+<li>화면 파일은 하나입니다: <code>frontend/progress.html</code> (HTML + CSS + JS, 외부 라이브러리는 OpenLayers·proj4를 CDN에서 읽음)</li>
+<li>공정관리표 양식은 통합관리의 <strong>공사 &gt; 공사관리 &gt; 공정관리</strong> 탭과 같습니다(구역 인입/배관공사/기타, 블록명 · ✓ · 관경 · 관로길이 · 시공길이 · 공정률 · 열공급일정 · 비고).</li>
+<li>지금은 <strong>브라우저에만 저장</strong>합니다(서버 저장 없음). 통합관리와는 아직 연결돼 있지 않고, 연결 지점만 만들어 두었습니다.</li>
+</ul>
+<p>합칠 때의 목표(요청 사항):
+1. 통합관리 <strong>공사 &gt; 공사관리</strong>에서 <strong>[공정률 상세보기]</strong> 를 누르면 이 화면이 열린다.
+2. 이 화면에서 작성한 공정관리 내역을 통합관리가 받아 <strong>메인 화면 공정률</strong>에 반영한다.</p>
+<h2 id="2">2. 실행해 보기</h2>
+<pre><code>cd &lt;저장소 폴더&gt;
+python serve_frontend.py 8000          # 화면 서버(캐시 끔) + 캐드 읽기 API
+→ http://localhost:8000/progress.html
+</code></pre>
+<p><code>python -m http.server</code>로 띄우면 화면은 열리지만 <strong>캐드(DWG) 업로드가 안 됩니다</strong>(아래 4-2).
+예시로 "26년 열배관 건설공사 &gt; 인입 &gt; 성남복정 B-3BL 125A"가 들어 있습니다(전체 미시공).</p>
+<h2 id="3">3. 화면 기능</h2>
+<table>
+<thead>
+<tr>
+<th>기능</th>
+<th>사용 방법</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>공사 생성</td>
+<td>공정관리 영역의 [+ 공사 생성]</td>
+</tr>
+<tr>
+<td>세부 작업(행) 추가</td>
+<td>구역마다 [+ 행 추가] → 블록명·관경 입력</td>
+</tr>
+<tr>
+<td>계획노선 올리기</td>
+<td>행의 [캐드(DWG)] — 시공도면의 IP.NO 좌표표를 읽어 지도에 붉은 점선(미시공)으로 그림. 관로길이 자동, 시공길이 = 관로길이 × 2</td>
+</tr>
+<tr>
+<td>시공도면 보기</td>
+<td>행의 [PDF]로 올린 뒤, 지도에서 노선 클릭 → [시공도면 보기]</td>
+</tr>
+<tr>
+<td>공정률 입력</td>
+<td>지도에서 노선 클릭 → [공정률 입력하기] → 작업일자 · 작업 구분(작업 중/시공완료) · 작업 카테고리 · 구간 · 작업내용 · 사진</td>
+</tr>
+<tr>
+<td>구간 넣는 방법</td>
+<td>① 지도에서 시작·끝 두 지점 찍기 ② 시점·종점 선택 ③ 시점 + 방향 + 시공길이. 노선 위 어디든 가능(IP 점이 아니어도 됨)</td>
+</tr>
+<tr>
+<td>일자별 작업내용</td>
+<td>지도 오른쪽 창. 카테고리 버튼으로 골라 보기, 기록마다 [수정]·[삭제], 카테고리·구분은 목록에서 바로 변경</td>
+</tr>
+<tr>
+<td>사진</td>
+<td>공정률 입력 때 여러 장. 작업 기록에 작은 사진, 노선 팝업 [사진 보기]는 그 노선의 사진 전체</td>
+</tr>
+<tr>
+<td>모바일 화면 예시</td>
+<td>오른쪽 위 [모바일 ver. 보기] — 같은 화면을 휴대폰 폭으로 보여 줌(공사 생성·행 추가·공정률 입력 가능)</td>
+</tr>
+<tr>
+<td>내보내기</td>
+<td>[내보내기 (JSON)] — 아래 5-2의 행 모양</td>
+</tr>
+</tbody>
+</table>
+<p>지도 색: 붉은 점선 = 계획(미시공), 주황 = 작업 중, 초록 = 시공완료, 회색 = 기존 열수송관.</p>
+<p><strong>계산 규칙</strong>
+- 관로길이 = IP 좌표를 직선으로 이은 길이(m). 시공길이(계획) = 관로길이 × 2 (공급 + 회수, 코드의 <code>PIPES_PER_ROUTE</code>).
+- 공정률 = 시공완료 길이 ÷ 시공길이. <strong>작업 중은 공정률에 넣지 않습니다.</strong>
+- 같은 구간을 여러 번 입력해도 겹친 부분은 한 번만 셉니다.
+- 작업 카테고리: 터파기, 배관부설, 용접, 보온, 핫테핑, 예열, 되메우기, 포장 (코드의 <code>CATEGORIES</code>).</p>
+<h2 id="4">4. 구조</h2>
+<h3 id="4-1">4-1. 파일</h3>
+<pre><code>frontend/progress.html        화면 전부. 맨 위 주석에 설계 요약과 통합 안내가 있음
+frontend/data/gis/heat_pipe.geojson   지도 배경의 기존 열수송관(회색 선)
+serve_frontend.py             로컬 화면 서버 + POST /api/cad-ip (DWG → IP 좌표표)
+progress/cad_ip.py            DWG에서 IP.NO 좌표표를 찾는 코드
+tools/libredwg/               DWG를 읽는 공개 도구(LibreDWG 0.13.3 윈도우용 dwgread.exe)
+공정률관리/SEC.13 복정지구 B-3BL.zip   예시 도면(DWG · PDF)
+</code></pre>
+<h3 id="4-2-dwg">4-2. 캐드(DWG) 좌표 읽기</h3>
+<p>브라우저는 DWG를 읽지 못해서 서버가 대신 읽습니다.</p>
+<ol>
+<li>화면이 DWG 파일을 <code>POST api/cad-ip</code>(본문 = 파일 그대로)로 보냄</li>
+<li>서버가 <code>dwgread</code>로 DWG를 JSON으로 풀고, 글자 가운데 <strong>"B.P / IP.n / E.P 이름 + 오른쪽에 숫자 두 개"</strong> 인 줄을 표로 묶음(<code>progress/cad_ip.py find_tables</code>)</li>
+<li>응답: <code>{"tables": [{"drawing": "2025-NRES-13-00-125A", "points": [{"name": "B.P", "x": 540119.569, "y": 212464.708}, …]}]}</code></li>
+</ol>
+<p><strong>좌표계(중요):</strong> 도면 표의 <strong>X = 북쪽, Y = 동쪽</strong>, 중부원점 <strong>EPSG:5186</strong>입니다. 화면의 <code>toMap()</code>이 <code>[y, x]</code> 순서로 변환합니다.
+복정 B-3BL 도면으로 확인했습니다(시작점이 기존 배관에서 5.8m). X·Y를 바꾸거나 다른 원점을 쓰면 강원도·동해 쪽으로 갑니다.</p>
+<p>통합관리 서버가 리눅스라면 LibreDWG를 그 서버에 설치하고 환경변수 <code>LIBREDWG_DIR</code>로 위치를 알려 주면 됩니다(<code>dwgread</code> 실행 파일이 있는 폴더).
+PDF에는 좌표 글자가 들어 있지 않아(글자가 선으로 그려짐) PDF에서는 좌표를 읽을 수 없습니다 — PDF는 보기용입니다.</p>
+<h3 id="4-3">4-3. 데이터 모양</h3>
+<p>브라우저 localStorage <code>gisMap.progress.v2</code>:</p>
+<pre><code class="language-json">{ &quot;projects&quot;: [ {
+  &quot;id&quot;: &quot;p-…&quot;, &quot;name&quot;: &quot;26년 열배관 건설공사&quot;,
+  &quot;works&quot;: [ {
+    &quot;id&quot;: &quot;w-…&quot;, &quot;section&quot;: &quot;인입&quot;, &quot;block&quot;: &quot;성남복정 B-3BL&quot;, &quot;pipe&quot;: &quot;125A&quot;,
+    &quot;drawing&quot;: &quot;2025-NRES-13-00-125A&quot;, &quot;cadName&quot;: &quot;….dwg&quot;, &quot;pdfName&quot;: &quot;….pdf&quot;,
+    &quot;heatDate&quot;: &quot;2026-11-30&quot;, &quot;note&quot;: &quot;&quot;, &quot;checked&quot;: false,
+    &quot;points&quot;: [ { &quot;name&quot;: &quot;B.P&quot;, &quot;x&quot;: 540119.569, &quot;y&quot;: 212464.708 }, … ],
+    &quot;logs&quot;: [ { &quot;id&quot;: &quot;l-…&quot;, &quot;date&quot;: &quot;2026-10-05&quot;, &quot;status&quot;: &quot;done&quot;, &quot;cat&quot;: &quot;배관부설&quot;,
+                &quot;from&quot;: 0, &quot;to&quot;: 12.3, &quot;memo&quot;: &quot;…&quot;, &quot;photos&quot;: 2 } ]
+  } ] } ] }
+</code></pre>
+<ul>
+<li><code>points</code>: 도면 좌표 그대로(X = 북, Y = 동).</li>
+<li><code>logs[].from / to</code>: 노선 시작점(B.P)부터의 거리, <strong>관로 m</strong>. 시공길이는 여기에 2를 곱한 값.</li>
+<li><code>logs[].status</code>: <code>working</code>(작업 중) / <code>done</code>(시공완료).</li>
+<li>파일은 IndexedDB <code>gisMap.progress.files</code>: 저장소 <code>pdf</code>(키 = 세부 작업 id), <code>photo</code>(키 = 작업 기록 id, 값 = 파일 배열).</li>
+</ul>
+<h2 id="5">5. 통합관리 시스템에 합치는 방법</h2>
+<h3 id="5-1">5-1. [공정률 상세보기]로 이 화면 열기</h3>
+<p>통합관리 <code>js/construction.js</code>의 <code>renderProgressContent()</code>가 공정관리 탭을 그립니다. 제목 줄에 버튼을 하나 더하고 이 화면을 엽니다.</p>
+<pre><code class="language-js">// 통합관리 쪽 예시
+&lt;button class=&quot;btn-red&quot; onclick=&quot;openProgressDetail()&quot;&gt;공정률 상세보기&lt;/button&gt;
+
+function openProgressDetail() {
+  const c = G.consts.find(x =&gt; x.id === G.curConstId);
+  // 같은 서버에 progress.html을 올렸다면 iframe 모달 또는 새 창
+  window.open(&quot;progress.html?embed=1&amp;project=&quot; + encodeURIComponent(c.name), &quot;gisProgress&quot;);
+}
+</code></pre>
+<ul>
+<li><code>embed=1</code>: 이 화면의 제목 줄을 숨깁니다.</li>
+<li><code>project=&lt;공사명&gt;</code>: 그 이름의 공사를 고릅니다. 없으면 새로 만듭니다. <strong>지금은 이름으로 잇는 임시 규칙</strong>입니다 — 통합관리의 공사 id로 바꾸는 것을 권합니다.</li>
+</ul>
+<h3 id="5-2">5-2. 공정 내역 받기</h3>
+<p>이 화면은 저장할 때마다(그리고 열리자마자 한 번) 부모 창 또는 연 창에 메시지를 보냅니다.</p>
+<pre><code class="language-js">// 통합관리 쪽 예시
+window.addEventListener(&quot;message&quot;, e =&gt; {
+  if (!e.data || e.data.type !== &quot;gis-progress&quot;) return;
+  const c = G.consts.find(x =&gt; x.name === e.data.project);   // 5-1과 같은 규칙으로 공사 찾기
+  if (!c) return;
+  c.progressManual = e.data.progressManual;   // { 인입: [...], 배관공사: [...], 기타: [...] }
+  renderProgressContent();                    // 공정관리 탭 다시 그림 → 전체 공정률 갱신
+});
+</code></pre>
+<p>메시지 모양(<code>integrationPayload()</code>가 만듦):</p>
+<pre><code class="language-json">{ &quot;type&quot;: &quot;gis-progress&quot;, &quot;project&quot;: &quot;26년 열배관 건설공사&quot;, &quot;projectId&quot;: &quot;p-…&quot;, &quot;totalRate&quot;: 32.1,
+  &quot;progressManual&quot;: { &quot;인입&quot;: [ {
+      &quot;block&quot;: &quot;성남복정 B-3BL&quot;, &quot;pipe&quot;: &quot;125A&quot;,
+      &quot;len&quot;: 38.3, &quot;planLen&quot;: 76.6, &quot;siGong&quot;: 24.6, &quot;working&quot;: 18.0, &quot;rate&quot;: 32.1,
+      &quot;heatDate&quot;: &quot;&quot;, &quot;checked&quot;: false, &quot;비고&quot;: &quot;&quot;, &quot;drawing&quot;: &quot;2025-NRES-13-00-125A&quot; } ],
+    &quot;배관공사&quot;: [], &quot;기타&quot;: [] } }
+</code></pre>
+<p><strong>공정률 계산을 맞춰야 합니다.</strong> 통합관리는 지금 <code>siGong ÷ len</code>(시공길이 ÷ 관로길이, 100%에서 자름)으로 계산합니다.
+이 화면은 <code>siGong ÷ planLen</code>(시공완료 ÷ 시공길이)입니다. 그대로 받으면 통합관리 쪽 공정률이 2배로 나옵니다.
+통합관리 계산을 <code>siGong ÷ planLen</code>으로 바꾸거나, 받은 <code>rate</code> 값을 그대로 쓰세요. 어느 쪽으로 할지는 요청자에게 확인이 필요합니다.</p>
+<h3 id="5-3">5-3. 저장을 서버로 옮기기 (꼭 필요)</h3>
+<p>지금은 입력한 내용이 <strong>그 브라우저에만</strong> 남습니다. 다른 사람·다른 PC·휴대폰과 공유되지 않습니다.
+합칠 때 아래 세 곳을 서버 API로 바꾸면 됩니다(모두 <code>progress.html</code> 안).</p>
+<table>
+<thead>
+<tr>
+<th>지금</th>
+<th>바꿀 곳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>load()</code> / <code>save()</code> — localStorage</td>
+<td>공사별 공정 데이터 읽기·쓰기 API</td>
+</tr>
+<tr>
+<td><code>fileStore("pdf" …)</code> — IndexedDB</td>
+<td>시공도면 PDF 업로드·내려받기</td>
+</tr>
+<tr>
+<td><code>fileStore("photo" …)</code> — IndexedDB</td>
+<td>작업 사진 업로드·내려받기</td>
+</tr>
+</tbody>
+</table>
+<p><code>save()</code>는 값을 바꾸는 모든 곳에서 불리므로, 여기만 서버 저장으로 바꾸면 됩니다.</p>
+<h3 id="5-4">5-4. 모바일</h3>
+<p><code>progress.html?mobile=1</code> 또는 화면 폭 600px 미만이면 모바일 배치로 바뀝니다(공사 생성, 행 추가, 공정률 입력, 일자별 작업내용).
+지금의 [모바일 ver. 보기]는 <strong>예시 화면</strong>입니다. 실제 현장 입력은 5-3의 서버 저장이 된 뒤에 같은 주소를 휴대폰으로 열면 됩니다.</p>
+<h2 id="6">6. 아직 안 된 것 · 확인이 필요한 것</h2>
+<ul>
+<li><strong>서버 저장 없음</strong> (5-3). 통합관리와의 연결도 메시지 보내는 쪽만 만들었고, 받는 쪽은 통합관리에서 만들어야 합니다.</li>
+<li><strong>사진 위치정보</strong>: 사진의 위치정보(EXIF GPS)를 읽어 지도에 찍는 기능은 요청자가 보류했습니다.</li>
+<li><strong>공정률 기준</strong>: 시공길이 입력은 "시공길이 2m = 관로 1m" 기준입니다. 현장에서 관로 기준으로 적는지 요청자 확인이 필요합니다.</li>
+<li><strong>캐드 읽기</strong>: 복정 B-3BL 도면 한 장으로만 확인했습니다. IP.NO 표 모양이 다른 도면은 <code>find_tables</code>의 조건을 손봐야 할 수 있습니다. 한 도면에 표가 여러 개면 지금은 점이 가장 많은 표 하나만 씁니다.</li>
+<li><strong>공사 연결 키</strong>: 통합관리의 공사와 이름으로 잇습니다(5-1). id로 바꾸는 것을 권합니다.</li>
+<li><strong>시험</strong>: 자동 시험 파일은 저장소에 넣지 않았습니다. 화면에서 직접 눌러 확인한 범위는 업로드 → 노선 표시 → 공정률 입력 3가지 방법 → 작업 중/시공완료 → 수정 → 모바일 화면입니다.</li>
+</ul></main></div></body></html>

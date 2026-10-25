@@ -1,0 +1,9 @@
+캐드 읽기 프로그램(LibreDWG) 넣는 방법
+
+메일 보안 때문에 실행 파일을 빼고 보냈습니다. 캐드(DWG) 업로드 기능을 쓰려면 아래처럼 넣어 주세요.
+(이 폴더가 비어 있어도 화면은 열리고, 좌표 직접 입력 · 공정률 입력 · PDF · 사진은 그대로 됩니다)
+
+1. https://github.com/LibreDWG/libredwg/releases 에서 0.13.3 의 win64 압축 파일을 받습니다.
+2. 압축을 풀어 나온 파일(dwgread.exe 와 .dll 들)을 이 폴더(gis-progress/tools/libredwg/)에 넣습니다.
+   → gis-progress/tools/libredwg/dwgread.exe 가 있으면 됩니다.
+3. 다른 곳에 두려면 환경변수 LIBREDWG_DIR 에 그 폴더 경로를 넣습니다(progress/cad_ip.py).

@@ -1,0 +1,131 @@
+{
+  "layers": [
+    {
+      "key": "heat_pipe",
+      "title": "열수송관",
+      "defaultOn": true,
+      "count": 5486,
+      "geomType": "LineString",
+      "file": "heat_pipe.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "heat_pipe_valve",
+      "title": "열수송관밸브",
+      "defaultOn": true,
+      "count": 1699,
+      "geomType": "Point",
+      "file": "heat_pipe_valve.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "heat_pipe_monitor",
+      "title": "열수송관감시장치",
+      "defaultOn": true,
+      "count": 1220,
+      "geomType": "Point",
+      "file": "heat_pipe_monitor.geojson",
+      "skipped": 1
+    },
+    {
+      "key": "heat_pipe_fitting",
+      "title": "열수송관_Fitting",
+      "defaultOn": true,
+      "count": 638,
+      "geomType": "Point",
+      "file": "heat_pipe_fitting.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "heat_pipe_outlet",
+      "title": "열수송관_인출단관",
+      "defaultOn": true,
+      "count": 539,
+      "geomType": "Point",
+      "file": "heat_pipe_outlet.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "heat_pipe_cp",
+      "title": "열수송관CP",
+      "defaultOn": true,
+      "count": 10,
+      "geomType": "Point",
+      "file": "heat_pipe_cp.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "pipe_protection",
+      "title": "배관보호시설",
+      "defaultOn": true,
+      "count": 92,
+      "geomType": "LineString",
+      "file": "pipe_protection.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "gas_tb",
+      "title": "가스TB",
+      "defaultOn": true,
+      "count": 43,
+      "geomType": "Point",
+      "file": "gas_tb.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "gas_pipe",
+      "title": "가스배관",
+      "defaultOn": true,
+      "count": 51,
+      "geomType": "LineString",
+      "file": "gas_pipe.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "gas_valve",
+      "title": "가스밸브",
+      "defaultOn": true,
+      "count": 2,
+      "geomType": "Point",
+      "file": "gas_valve.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "gas_motor_valve",
+      "title": "가스전동밸브",
+      "defaultOn": true,
+      "count": 2,
+      "geomType": "Point",
+      "file": "gas_motor_valve.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "power_line",
+      "title": "송전선로",
+      "defaultOn": true,
+      "count": 9,
+      "geomType": "LineString",
+      "file": "power_line.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "power_manhole",
+      "title": "전력맨홀",
+      "defaultOn": true,
+      "count": 2,
+      "geomType": "Point",
+      "file": "power_manhole.geojson",
+      "skipped": 0
+    },
+    {
+      "key": "rectifier",
+      "title": "정류기",
+      "defaultOn": true,
+      "count": 2,
+      "geomType": "Point",
+      "file": "rectifier.geojson",
+      "skipped": 0
+    }
+  ],
+  "crs": "EPSG:4326"
+}

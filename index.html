@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<link rel="icon" href="data:,"> 
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>건설공사 통합관리 | 나래에너지서비스</title>
+<!-- SheetJS (엑셀 처리) -->
+<script src="./assets/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+  }
+  input[type=number] {
+    -moz-appearance: textfield !important;
+  }
+</style>
+</head>
+<body>
+<!-- ══ 헤더 ══ -->
+<header class="hd" id="hd">
+  <div class="hd-logo">
+    <img src="./assets/logo.png" alt="나래에너지서비스"
+      onerror="this.outerHTML='<span class=hd-logo-fb>나래에너지서비스</span>'">
+  </div>
+  <div class="hd-div"></div>
+  <span class="hd-sys">건설공사 통합관리</span>
+  <span class="hd-sub">고객지원실</span>
+  <div class="hd-r">
+    <div style="display:flex;align-items:center;gap:5px">
+      <div class="s-dot"></div><span class="s-txt">서버 연결됨</span>
+    </div>
+    <div class="clock-btn" id="clock-btn">--</div>
+  </div>
+</header>
+
+<!-- ══ 캘린더 오버레이 ══ -->
+<div class="cal-overlay" id="cal-overlay">
+  <div class="cal-panel">
+    <div class="cal-top">
+      <div class="cal-nav" id="cal-prev"><i class="ico"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></i></div>
+      <div class="cal-month-title" id="cal-title">-</div>
+      <div class="cal-nav" id="cal-next"><i class="ico"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></i></div>
+      <div class="cal-weather-strip" id="cal-weather-strip">
+        <span id="cw-icon">⛅</span>
+        <span id="cw-temp" style="font-weight:600">--°C</span>
+        <span id="cw-desc" style="color:var(--t3)">날씨 로딩 중...</span>
+      </div>
+      <div class="cal-close" id="cal-close"><i class="ico"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></i></div>
+    </div>
+    <div class="cal-body">
+      <div class="cal-dow-row">
+        <div class="cal-dow sun">일</div><div class="cal-dow">월</div><div class="cal-dow">화</div>
+        <div class="cal-dow">수</div><div class="cal-dow">목</div><div class="cal-dow">금</div>
+        <div class="cal-dow sat">토</div>
+      </div>
+      <div class="cal-days-grid" id="cal-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+<!-- ══ 사이드바 ══ -->
+<nav class="sb">
+  <div class="ni on" data-page="dashboard"><i class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></i><div class="ni-tip">고객지원실</div></div>
+  <div class="sb-hr"></div>
+  <div class="ni" data-page="gis"><i class="ico"><svg viewBox="0 0 24 24"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></i><div class="ni-tip">GIS</div></div>
+  <div class="ni" data-page="design"><i class="ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></i><div class="ni-tip">설계</div></div>
+  <div class="ni" data-page="const"><i class="ico"><svg viewBox="0 0 24 24"><line x1="6" y1="22" x2="6" y2="11"/><line x1="18" y1="11" x2="18" y2="22"/><path d="M2 11h20"/><path d="M6 11V6l6-4 6 4v5"/><line x1="12" y1="2" x2="12" y2="11"/><path d="M10 22v-5a2 2 0 014 0v5"/></svg></i><div class="ni-tip">공사</div></div>
+  <div class="ni" data-page="budget"><i class="ico"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></i><div class="ni-tip">예산</div></div>
+  <div class="sb-hr"></div>
+  <div class="ni" onclick="openExternal('pipeRisk')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></i><div class="ni-tip">배관위험성평가</div></div>
+</nav>
+
+<div class="ct">
+<!-- ════ 대시보드 ════ -->
+<div class="page active" id="page-dashboard">
+  <div class="ph"><div class="ph-bar"></div><span class="ph-ttl">고객지원실</span></div>
+  <div class="kpi-section">
+    <div class="kpi-top"><div class="kpi-title">주요 KPI</div><button class="kpi-edit-btn" onclick="openKpiModal()">수정</button></div>
+    <div class="kpi-items" id="kpi-display"></div>
+  </div>
+  <div class="dash-main">
+    <div class="card card-red" style="min-height:200px">
+      <div class="sec-lbl">최근 설계 프로젝트</div>
+      <div id="dash-design-list"><div style="color:var(--t3);font-size:11px;padding:16px 0;text-align:center">등록된 프로젝트가 없습니다</div></div>
+    </div>
+    <div class="card card-ora" style="min-height:200px">
+      <div class="sec-lbl">공사현황 요약</div>
+      <div id="dash-const-list"><div style="color:var(--t3);font-size:11px;padding:16px 0;text-align:center">등록된 공사가 없습니다</div></div>
+    </div>
+  </div>
+  <div class="dash-btm">
+    <div class="card card-blue" style="padding:0;overflow:hidden;min-height:320px;cursor:pointer" onclick="navigate('gis')" title="GIS 탭으로 이동">
+      <div style="padding:10px 14px 8px;border-bottom:.5px solid var(--bg);display:flex;align-items:center;justify-content:space-between">
+        <div class="sec-lbl" style="margin:0">GIS 사업구역 미니맵</div>
+        <span style="font-size:9px;color:var(--pur);font-weight:600">● 7개 지구</span>
+      </div>
+      <iframe src="gis-board/gis-board.html" width="100%" height="280" style="border:0;display:block;pointer-events:none" loading="lazy" title="GIS 사업구역 미니맵"></iframe>
+    </div>
+    <div class="card card-green" style="min-height:320px">
+      <div class="sec-lbl">예산 집행 현황</div>
+      <div id="dash-budget-bars"><div style="color:var(--t3);font-size:11px;padding:16px 0;text-align:center">예산 데이터 없음</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 설계 탭 ════ -->
+<div class="page" id="page-design">
+  <div class="subpage active" id="design-list">
+    <div class="ph">
+      <div class="ph-bar"></div><span class="ph-ttl">설계</span>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn-ghost" onclick="openUPModal()"><i class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></i> 단가 설정</button>
+        <button class="btn-red" onclick="openCreateDesign()"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 프로젝트 생성</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th>공사명</th><th>담당자</th><th>생성일</th><th style="text-align:center">공사기간</th>
+          <th style="text-align:right">순공사비</th><th style="text-align:right">산안비</th>
+          <th style="text-align:right">간접비</th><th style="text-align:right">총 공사비</th>
+          <th style="text-align:center">발주</th><th style="width:60px"></th>
+        </tr></thead>
+        <tbody id="design-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="subpage" id="design-calc">
+    <div class="calc-hd">
+      <button class="back-btn" onclick="showSub('design','design-list')">
+        <i class="ico"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></i> 목록
+      </button>
+      <div>
+        <div style="font-size:15px;font-weight:700" id="calc-proj-name">-</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:2px">
+          담당자: <span id="calc-designer">-</span> · <span id="calc-created">-</span>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <div style="display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--cb);border-radius:8px;padding:4px 10px">
+          <span style="font-size:9px;color:var(--t3);white-space:nowrap;font-weight:600">적용단가</span>
+          <span style="color:var(--cb);margin:0 2px">|</span>
+          <select id="sel-standard-proj" style="border:none;outline:none;font-size:10px;color:var(--t1);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="단가산출근거"><option value="">산출근거-선택</option></select>
+          <span style="color:var(--cb)">|</span>
+          <select id="sel-labor-proj" style="border:none;outline:none;font-size:10px;color:var(--t1);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="노임단가"><option value="">노임-선택</option></select>
+          <span style="color:var(--cb)">|</span>
+          <select id="sel-material-proj" style="border:none;outline:none;font-size:10px;color:var(--t1);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="물가정보"><option value="">물가-선택</option></select>
+          <span style="color:var(--cb)">|</span>
+          <select id="sel-quoteMaterial-proj" style="border:none;outline:none;font-size:10px;color:var(--t1);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="견적자재"><option value="">견적자재-선택</option></select>
+          <span style="color:var(--cb)">|</span>
+          <select id="sel-extraExpense-proj" style="border:none;outline:none;font-size:10px;color:var(--t1);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="별도경비"><option value="">별도경비-선택</option></select>
+          <span style="color:var(--cb)">|</span>
+          <select id="sel-ratio-proj" style="border:none;outline:none;font-size:10px;color:var(--t1);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="제비율"><option value="">제비율-선택</option></select>
+          <span style="color:var(--cb)">|</span>
+          <select id="sel-mprice-proj" style="border:none;outline:none;font-size:10px;color:var(--pur);background:transparent;font-family:inherit;cursor:pointer;max-width:90px" title="M당단가"><option value="">M당단가-선택</option></select>
+          <button onclick="applyUPProject()" style="background:var(--red);color:#fff;border:none;border-radius:5px;padding:3px 8px;font-size:10px;cursor:pointer;white-space:nowrap;margin-left:4px">적용</button>
+        </div>
+        <button class="btn-ghost" onclick="calcAll()">
+          <i class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg></i> 전체 계산
+        </button>
+        <button class="btn-red" onclick="saveCalc()">저장</button>
+      </div>
+    </div>
+
+    <div class="tab-bar" style="max-width:600px" id="calc-tab-bar">
+      <div class="tab-btn on" data-tab="calc-tab-qty">도엽별 물량</div>
+      <div class="tab-btn" data-tab="calc-tab-common">공통물량</div>
+      <div class="tab-btn" data-tab="calc-tab-calc">물량산출</div>
+      <div class="tab-btn" data-tab="calc-tab-result">공사비 산출</div>
+    </div>
+
+    <!-- 탭1: 도엽별 물량 -->
+    <div class="tab-content on" id="calc-tab-qty">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+  <div style="font-size:10px;color:var(--t3)">💡 행을 추가하여 도엽별 물량을 입력하세요</div>
+  <div style="display:flex;gap:6px">
+    <button class="btn-ghost" style="font-size:10px;padding:4px 10px" onclick="importQtyExcel()">
+      <i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 가져오기
+    </button>
+    <button class="btn-red" style="font-size:10px;padding:4px 12px" onclick="addQtyRow(); return false;">+ 행 추가</button>
+  </div>
+</div>
+      <div class="qty-wrap">
+        <table class="qty-table">
+          <thead>
+            <tr>
+              <th rowspan="2" class="grp-start" style="min-width:30px;width:30px">도엽<br>번호</th>
+              <th rowspan="2" style="min-width:44px;width:44px">도심지<br>구분</th>
+              <th rowspan="2" style="min-width:36px;width:36px">권역별</th>
+              <th rowspan="2" style="min-width:36px;width:36px">블록명</th>
+              <th rowspan="2" style="min-width:36px;width:36px">신규<br>철거</th>
+              <th rowspan="2" style="min-width:36px;width:36px">메인<br>분기</th>
+              <th rowspan="2" style="min-width:48px;width:48px">구간상태</th>
+              <th rowspan="2" style="min-width:26px;width:26px">주<br>야</th>
+              <th rowspan="2" class="grp-end" style="min-width:44px;width:44px">관경</th>
+              <th rowspan="2" class="grp-end" style="min-width:52px;width:52px;background:#EEF6EE;border-left:1px solid #ccc">관로길이<br>(m)</th>
+              <th rowspan="2" style="background:#E3F2FD;color:#1565C0;min-width:50px;width:50px;border-left:1px solid #ccc">보도길이<br>(M)</th>
+              <th colspan="3" class="grp-green grp-start">Bend 개소</th>
+              <th colspan="2" class="grp-blue grp-start">V/V 개소</th>
+              <th colspan="3" class="grp-yellow grp-start">기존관 규격</th>
+              <th colspan="6" class="grp-green grp-start">부속 개소</th>
+              <th colspan="2" class="grp-orange grp-start">TP</th>
+              <th colspan="4" class="grp-blue grp-start">WLU 개소</th>
+              <th colspan="3" class="grp-gray grp-start">기타</th>
+              <th rowspan="2" style="min-width:28px;width:28px;background:#E8EAF6;color:#283593;font-size:9px;font-weight:600">용접<br>개소</th>
+              <th rowspan="2" style="min-width:22px;width:22px"></th>
+            </tr>
+            <tr>
+              <th class="grp-green grp-start" style="min-width:28px;width:28px">90°</th>
+              <th class="grp-green" style="min-width:28px;width:28px">22°</th>
+              <th class="grp-green grp-end" style="min-width:28px;width:28px">11°</th>
+              <th class="grp-blue grp-start" style="min-width:36px;width:36px">Vent<br>입체</th>
+              <th class="grp-blue grp-end" style="min-width:36px;width:36px">Vent<br>미포</th>
+              <th class="grp-yellow grp-start" style="min-width:44px;width:44px">TEE<br>기존관</th>
+              <th class="grp-yellow" style="min-width:44px;width:44px">핫태핑<br>기존관</th>
+              <th class="grp-yellow grp-end" style="min-width:44px;width:44px">REDU<br>기존관</th>
+              <th class="grp-green grp-start" style="min-width:28px;width:28px">하부<br>밸브</th>
+              <th class="grp-green" style="min-width:28px;width:28px">알루<br>사다</th>
+              <th class="grp-green" style="min-width:28px;width:28px">인출<br>단관</th>
+              <th class="grp-green" style="min-width:28px;width:28px">End<br>Cap</th>
+              <th class="grp-green" style="min-width:28px;width:28px">보온<br>절단</th>
+              <th class="grp-green grp-end" style="min-width:28px;width:28px">추가<br>용접</th>
+              <th class="grp-orange grp-start" style="min-width:28px;width:28px">옥내</th>
+              <th class="grp-orange grp-end" style="min-width:28px;width:28px">옥외</th>
+              <th class="grp-blue grp-start" style="min-width:26px;width:26px">2CH<br>내</th>
+              <th class="grp-blue" style="min-width:26px;width:26px">2CH<br>외</th>
+              <th class="grp-blue" style="min-width:26px;width:26px">4CH<br>내</th>
+              <th class="grp-blue grp-end" style="min-width:26px;width:26px">4CH<br>외</th>
+              <th class="grp-gray grp-start" style="min-width:28px;width:28px">전기<br>예열</th>
+              <th class="grp-gray" style="min-width:28px;width:28px">Crit<br>Point</th>
+              <th class="grp-gray grp-end" style="min-width:28px;width:28px">Line<br>Stop</th>
+            </tr>
+          </thead>
+          <tbody id="qty-tbody"></tbody>
+        </table>
+      </div>
+      <div id="qty-summary" style="margin-top:8px;padding:10px 14px;background:#fff;border-radius:8px;border:.5px solid var(--cb);font-size:10px;color:var(--t2)">행을 추가하면 합계가 표시됩니다.</div>
+    </div>
+
+    <!-- 탭2: 공통물량 -->
+    <div class="tab-content" id="calc-tab-common">
+      <div style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:10px;color:var(--t3)">💡 베이지색 항목은 고정 항목입니다. CHP별 수량을 입력하세요.</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-size:10px;color:var(--t3)">도엽 수:</span>
+          <input id="common-chp-count" type="number" min="1" max="20" value="10"
+            style="width:48px;border:1px solid var(--cb);border-radius:5px;padding:3px 6px;font-size:11px;text-align:center"
+            onchange="renderCommonTable()">
+        </div>
+      </div>
+      <div class="common-wrap">
+        <table class="common-table" id="common-table">
+          <thead id="common-thead"></thead>
+          <tbody id="common-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 탭3: 물량산출 -->
+    <div class="tab-content" id="calc-tab-calc">
+    <div class="tab-bar" style="max-width:100%;margin-bottom:10px" id="calc-subtab-bar">
+    <div class="tab-btn on" data-tab="cst-토공">토공합계</div>
+    <div class="tab-btn" data-tab="cst-포장">포장합계</div>
+    <div class="tab-btn" data-tab="cst-구조물">구조물합계</div>
+    <div class="tab-btn" data-tab="cst-가설">가설합계</div>
+    <div class="tab-btn" data-tab="cst-배관">배관합계</div>
+    <div class="tab-btn" data-tab="cst-부대공">부대공합계</div>
+    <div class="tab-btn" data-tab="cst-관리비">관리비합계</div>
+    <div class="tab-btn" data-tab="cst-자재">자재집계표</div>
+    <div class="tab-btn" data-tab="cst-비파괴">비파괴</div>
+    <div class="tab-btn" data-tab="cst-자재단위량">자재단위량</div>
+    <div class="tab-btn" data-tab="cst-기초단위량">기초단위량</div>
+    <div class="tab-btn" data-tab="cst-산출단위량">산출단위량</div>
+  </div>
+
+  <div class="tab-content on" id="cst-토공"></div>
+  <div class="tab-content" id="cst-포장"></div>
+  <div class="tab-content" id="cst-구조물"></div>
+  <div class="tab-content" id="cst-가설"></div>
+  <div class="tab-content" id="cst-배관"></div>
+  <div class="tab-content" id="cst-부대공"></div>
+  <div class="tab-content" id="cst-관리비"></div>
+  <div class="tab-content" id="cst-자재"></div>
+  <div class="tab-content" id="cst-비파괴"></div>
+  <div class="tab-content" id="cst-자재단위량"></div>
+  <div class="tab-content" id="cst-기초단위량"></div>
+  <div class="tab-content" id="cst-산출단위량"></div>
+</div>
+
+    <!-- 탭4: 공사비 산출 -->
+<div class="tab-content" id="calc-tab-result">
+
+  <!-- 개략공사비 바 -->
+  <div id="mprice-summary-bar" style="display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#FFF0F2,#FFF7ED);border:1.5px solid var(--rb);border-radius:var(--r);padding:12px 20px;margin-bottom:10px;flex-wrap:wrap">
+    <div style="font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap">개략공사비 합계</div>
+    <div style="font-size:20px;font-weight:700;color:var(--red)" id="t-mprice-total">0원</div>
+    <div style="font-size:10px;color:var(--t3);white-space:nowrap">(M당단가 × 관로길이 합산)</div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+      <div style="font-size:11px;color:var(--t2)">개략공사비 대비 총공사비(VAT제외)</div>
+      <div style="font-size:18px;font-weight:700;color:var(--pur)" id="t-mprice-ratio">-%</div>
+    </div>
+  </div>
+
+  <!-- 상단 합계 바 -->
+  <div class="total-bar" style="grid-template-columns:repeat(4,1fr);margin-bottom:10px">
+    <div><div class="ti-lbl">순공사비</div><div class="ti-val num" id="t-dir">0원</div></div>
+    <div><div class="ti-lbl">산안비</div><div class="ti-val num" id="t-safety">0원</div></div>
+    <div><div class="ti-lbl">간접비</div><div class="ti-val num" id="t-indirect">0원</div></div>
+    <div><div class="ti-lbl">총공사비 (VAT제외)</div><div class="ti-val hl num" id="t-fin-exvat">0원</div></div>
+  </div>
+  <div id="t-fin" style="display:none">0</div>
+
+  <!-- 서브탭 버튼 -->
+  <div class="cost-subtab-bar">
+    <button id="sub-tab-btn-갑지" class="cost-subtab-btn on" onclick="switchCostSubTab('갑지')">
+      산출내역 갑지
+    </button>
+    <button id="sub-tab-btn-총괄" class="cost-subtab-btn" onclick="switchCostSubTab('총괄')">
+      총괄내역서
+    </button>
+  </div>
+
+  <!-- 산출내역 갑지 탭 -->
+  <div id="sub-tab-갑지" class="card" style="margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-top:none">
+    <div id="calc-detail-wrap" style="overflow-x:auto"></div>
+  </div>
+
+  <!-- 총괄내역서 탭 -->
+  <div id="sub-tab-총괄" class="card" style="margin-top:0;border-top-left-radius:0;border-top-right-radius:0;border-top:none;display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="sec-lbl" style="margin:0">총괄내역서</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;color:var(--blue)" onclick="loadDefaultSummary()">
+          내역서 생성
+        </button>
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;color:var(--pur)" onclick="uploadDefaultSummaryTemplate()">
+          기본내역서 등록
+        </button>
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;background:#E3F2FD;color:#1565C0;border:1px solid #90CAF9" onclick="applySummaryQtyFromCalc()">
+          물량산출값 적용
+        </button>
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;background:#FFF3E0;color:#E65100;border:1px solid #FFCC80" onclick="importUnitPriceExcel()">
+          단가산출근거 반영
+        </button>
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;background:#F3E5F5;color:#6A1B9A;border:1px solid #CE93D8" onclick="debugQtyCodeMap()">
+          코드매칭 확인
+        </button>
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;background:#F3E5F5;color:#6A1B9A;border:1px solid #CE93D8" onclick="debugUnitPriceCodeMap()">
+          단가코드 확인
+        </button>
+        <button class="btn-ghost" style="font-size:10px;padding:4px 10px;background:#E8F5E9;color:#2E7D32;border:1px solid #A5D6A7" onclick="exportSummaryExcel()">
+          엑셀 내보내기
+        </button>
+        <button class="btn-red" style="font-size:10px;padding:4px 12px" onclick="addSummaryRow()">
+          + 행 추가
+        </button>
+      </div>
+    </div>
+
+    <!-- 총괄내역서 테이블 -->
+    <div style="overflow-x:auto">
+      <table class="summary-table" id="summary-tbl">
+        <thead>
+          <tr>
+            <th style="width:28px;background:#37474F;color:#fff;border:1px solid #455A64"></th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:80px">공종</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:160px">명칭</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:80px">규격</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:60px">수량</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:40px">단위</th>
+            <th style="background:#C62828;color:#fff;border:1px solid #455A64;min-width:90px">재료비<br>단가</th>
+            <th style="background:#C62828;color:#fff;border:1px solid #455A64;min-width:100px">재료비<br>금액</th>
+            <th style="background:#1565C0;color:#fff;border:1px solid #455A64;min-width:90px">노무비<br>단가</th>
+            <th style="background:#1565C0;color:#fff;border:1px solid #455A64;min-width:100px">노무비<br>금액</th>
+            <th style="background:#2E7D32;color:#fff;border:1px solid #455A64;min-width:90px">경비<br>단가</th>
+            <th style="background:#2E7D32;color:#fff;border:1px solid #455A64;min-width:100px">경비<br>금액</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:90px">합계<br>단가</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:100px">합계<br>금액</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:70px">물량코드</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;min-width:80px">비고</th>
+            <th style="background:#37474F;color:#fff;border:1px solid #455A64;width:28px"></th>
+          </tr>
+        </thead>
+        <tbody id="summary-tbody"></tbody>
+        <tfoot id="summary-tfoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>
+  </div>
+</div>
+
+<!-- ════ 공사 탭 ════ -->
+<div class="page" id="page-const">
+  <div class="tab-bar" style="max-width:300px">
+    <div class="tab-btn on" data-tab="const-status">공사현황</div>
+    <div class="tab-btn" data-tab="const-archive">준공자료실</div>
+  </div>
+  <div class="tab-content on" id="const-status">
+    <div class="ph">
+      <div class="ph-bar"></div><span class="ph-ttl">공사현황</span>
+      <div style="margin-left:auto"><button class="btn-red" onclick="openAddConst()"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 공사 추가</button></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+      <div class="card"><div style="font-size:9px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">총 공사 수</div><div style="font-size:24px;font-weight:700" id="const-cnt">0</div></div>
+      <div class="card"><div style="font-size:9px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">평균 공정률</div><div style="font-size:24px;font-weight:700" id="const-avg">0%</div></div>
+      <div class="card"><div style="font-size:9px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">금일 작업 현장</div><div style="font-size:24px;font-weight:700" id="const-today">0개소</div></div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+  <th>공사명</th>
+  <th>전체물량<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km/개소)</span></th>
+  <th>공사기간</th>
+  <th>올해계획<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km/개소)</span></th>
+  <th>이번달시공<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km/개소)</span></th>
+  <th>누적시공<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km/개소)</span></th>
+  <th>누적공정률<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km%/개소%)</span></th>
+  <th>금일작업계획</th>
+  <th>담당자</th>
+  <th style="width:70px"></th>
+</tr></thead>
+        <tbody id="const-tbody"></tbody>
+      </table></div>
+    </div>
+    <div style="font-size:10px;color:var(--t3);text-align:center;padding:6px 0">💡 <strong style="color:var(--red)">공사명</strong>을 클릭하면 공사관리 페이지로 이동합니다</div>
+  </div>
+  <div class="tab-content" id="const-archive">
+    <div class="ph">
+      <div class="ph-bar"></div><span class="ph-ttl">준공자료실</span>
+      <div style="margin-left:auto"><button class="btn-red" onclick="openAddArchive()"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 자료 등록</button></div>
+    </div>
+    <div class="card">
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th>공사명</th>
+          <th>전체물량<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km/개소)</span></th>
+          <th>공사기간</th>
+          <th>담당자</th>
+          <th>누적공정률<br><span style="font-size:8px;font-weight:400;color:var(--t3)">(km%/개소%)</span></th>
+          <th>공사년도</th>
+          <th>시공사</th>
+          <th style="text-align:right">계약가</th>
+          <th style="text-align:right">준공가</th>
+          <th style="width:110px"></th>
+        </tr></thead>
+        <tbody id="archive-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 공사관리 탭 ════ -->
+<div class="page" id="page-mgmt">
+  <button class="back-btn" onclick="navigate('const')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></i> 공사 목록</button>
+  <div class="ph"><div class="ph-bar"></div><span class="ph-ttl">공사관리</span><span class="ph-sub" id="mgmt-proj-name">-</span></div>
+  <div class="mgmt-wrap">
+    <div class="mgmt-sb">
+      <div class="mg-item on" data-mgmt="mgcat-contract"><div class="mi-dot"></div>계약 및 신고</div>
+      <div class="mg-item" data-mgmt="mgcat-preconst"><div class="mi-dot"></div>착공 전 검토</div>
+      <div class="mg-item" data-mgmt="mgcat-permit"><div class="mi-dot"></div>인허가</div>
+      <div class="mg-item" data-mgmt="mgcat-constmgmt"><div class="mi-dot"></div>공사관리</div>
+      <div class="mg-item" data-mgmt="mgcat-gis"><div class="mi-dot"></div>GIS</div>
+      <div class="mg-item" data-mgmt="mgcat-safety"><div class="mi-dot"></div>안전관리</div>
+      <div class="mg-item" data-mgmt="mgcat-completion"><div class="mi-dot"></div>준공관리</div>
+    </div>
+    <div class="mgmt-ct" id="mgmt-ct">
+
+      <!-- 계약 및 신고 -->
+      <div class="mgcat-panel on" id="mgcat-contract">
+        <div class="mgmt-ct-ttl">계약 및 신고</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-bojeung">대금지급보증</div>
+          <div class="tab-btn" data-tab="mg-jaehae-contract">재해예방기술지도</div>
+          <div class="tab-btn" data-tab="mg-radio">방사선투과 협약</div>
+          <div class="tab-btn" data-tab="mg-surveyplan">공공측량 계획신고</div>
+        </div>
+        <div class="tab-content on" id="mg-bojeung"></div>
+        <div class="tab-content" id="mg-jaehae-contract"></div>
+        <div class="tab-content" id="mg-radio"></div>
+        <div class="tab-content" id="mg-surveyplan"></div>
+      </div>
+
+      <!-- 착공 전 검토 -->
+      <div class="mgcat-panel" id="mgcat-preconst">
+        <div class="mgmt-ct-ttl">착공 전 검토</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-chakong">착공계</div>
+          <div class="tab-btn" data-tab="mg-advance">선급금</div>
+          <div class="tab-btn" data-tab="mg-subcontract">하도급계약</div>
+          <div class="tab-btn" data-tab="mg-material">자재공급원</div>
+          <div class="tab-btn" data-tab="mg-drawing">시공도면</div>
+          <div class="tab-btn" data-tab="mg-orgchart">현장조직도</div>
+          <div class="tab-btn" data-tab="mg-riskeval-initial">위험성평가(최초)</div>
+        </div>
+        <div class="tab-content on" id="mg-chakong"></div>
+        <div class="tab-content" id="mg-advance"></div>
+        <div class="tab-content" id="mg-subcontract"></div>
+        <div class="tab-content" id="mg-material"></div>
+        <div class="tab-content" id="mg-drawing"></div>
+        <div class="tab-content" id="mg-orgchart"></div>
+        <div class="tab-content" id="mg-riskeval-initial"></div>
+      </div>
+
+      <!-- 인허가 -->
+      <div class="mgcat-panel" id="mgcat-permit">
+        <div class="mgmt-ct-ttl">인허가</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-inspect-before">사용전검사</div>
+          <div class="tab-btn" data-tab="mg-roadreview">도로관리심의</div>
+          <div class="tab-btn" data-tab="mg-trafficplan">교통소통대책</div>
+          <div class="tab-btn" data-tab="mg-occupancy">점용신청</div>
+        </div>
+        <div class="tab-content on" id="mg-inspect-before"></div>
+        <div class="tab-content" id="mg-roadreview"></div>
+        <div class="tab-content" id="mg-trafficplan"></div>
+        <div class="tab-content" id="mg-occupancy"></div>
+      </div>
+
+      <!-- 공사관리 -->
+      <div class="mgcat-panel" id="mgcat-constmgmt">
+        <div class="mgmt-ct-ttl">공사관리</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-progress">공정관리</div>
+          <div class="tab-btn" data-tab="mg-docsend">공문 수/발신</div>
+          <div class="tab-btn" data-tab="mg-worknotice">작업통보</div>
+          <div class="tab-btn" data-tab="mg-contractmgmt">계약관리</div>
+          <div class="tab-btn" data-tab="mg-kiseong">기성실적</div>
+        </div>
+        <div class="tab-content on" id="mg-progress"></div>
+        <div class="tab-content" id="mg-docsend"></div>
+        <div class="tab-content" id="mg-worknotice"></div>
+        <div class="tab-content" id="mg-contractmgmt"></div>
+        <div class="tab-content" id="mg-kiseong"></div>
+      </div>
+
+      <!-- GIS -->
+      <div class="mgcat-panel" id="mgcat-gis">
+        <div class="mgmt-ct-ttl">GIS</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-jungwichi">정위치도</div>
+          <div class="tab-btn" data-tab="mg-structdwg">구조화도면</div>
+        </div>
+        <div class="tab-content on" id="mg-jungwichi"></div>
+        <div class="tab-content" id="mg-structdwg"></div>
+      </div>
+
+      <!-- 안전관리 -->
+      <div class="mgcat-panel" id="mgcat-safety">
+        <div class="mgmt-ct-ttl">안전관리</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-jaehae-report">재해예방기술지도</div>
+          <div class="tab-btn" data-tab="mg-riskeval">위험성평가(정기)</div>
+          <div class="tab-btn" data-tab="mg-safetycost">산안비 사용내역</div>
+        </div>
+        <div class="tab-content on" id="mg-jaehae-report"></div>
+        <div class="tab-content" id="mg-riskeval"></div>
+        <div class="tab-content" id="mg-safetycost"></div>
+      </div>
+
+      <!-- 준공관리 -->
+      <div class="mgcat-panel" id="mgcat-completion">
+        <div class="mgmt-ct-ttl">준공관리</div>
+        <div class="tab-bar" style="max-width:100%">
+          <div class="tab-btn on" data-tab="mg-compinspect">사용전검사 완료보고</div>
+          <div class="tab-btn" data-tab="mg-handover">시설물 인수인계</div>
+          <div class="tab-btn" data-tab="mg-surveyresult">공공측량 성과심사</div>
+          <div class="tab-btn" data-tab="mg-acqtax">취득세 신고</div>
+          <div class="tab-btn" data-tab="mg-compdocs">준공자료</div>
+        </div>
+        <div class="tab-content on" id="mg-compinspect"></div>
+        <div class="tab-content" id="mg-handover"></div>
+        <div class="tab-content" id="mg-surveyresult"></div>
+        <div class="tab-content" id="mg-acqtax"></div>
+        <div class="tab-content" id="mg-compdocs"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ════ GIS 탭 ════ -->
+<div class="page" id="page-gis">
+  <div class="ph">
+    <div class="ph-bar"></div><span class="ph-ttl">GIS 관망도</span>
+  </div>
+  <div class="gis-layout">
+    <div class="gis-main">
+      <div id="vworld-map" style="position:relative;overflow:hidden">
+        <iframe src="gis-board/gis-board.html"
+          style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"
+          title="배관망 지도" loading="lazy"></iframe>
+        <button onclick="toggleGisFullscreen()" title="전체화면"
+          style="position:absolute;top:10px;right:10px;z-index:10;width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.92);border:.5px solid var(--cb);color:var(--t2);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)">
+          <i class="ico"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg></i>
+        </button>
+      </div>
+    </div>
+    <div class="gis-panel">
+      <div class="card">
+        <div class="sec-lbl">사업 구역</div>
+        <div class="legend-item"><div class="leg-dot" style="background:#EA002C;opacity:.5"></div>강동구<span style="margin-left:auto;font-size:9px;color:var(--t3)">운영중</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#EA002C;opacity:.5"></div>송파구(일부)<span style="margin-left:auto;font-size:9px;color:var(--t3)">운영중</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#EA002C;opacity:.5"></div>하남시<span style="margin-left:auto;font-size:9px;color:var(--t3)">운영중</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#EA002C;opacity:.5"></div>성남시(일부)<span style="margin-left:auto;font-size:9px;color:var(--t3)">운영중</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#F47725"></div>남양주 왕숙<span style="margin-left:auto;font-size:9px;color:var(--t3)">예정</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#F47725"></div>남양주 진접<span style="margin-left:auto;font-size:9px;color:var(--t3)">예정</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#F47725"></div>남양주 양정역세권<span style="margin-left:auto;font-size:9px;color:var(--t3)">예정</span></div>
+        <div class="legend-item"><div class="leg-dot" style="background:#7C3AED"></div>구리 토평<span style="margin-left:auto;font-size:9px;color:var(--t3)">획득예정</span></div>
+      </div>
+      <div class="card">
+        <div class="sec-lbl">범례</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:11px">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:22px;height:2px;background:#EA002C;border-radius:1px"></div><span style="color:var(--t2)">기 매설 배관</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:22px;border-top:2px dashed #F47725"></div><span style="color:var(--t2)">예정 배관</span></div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;background:#EA002C;border-radius:50%"></div><span style="color:var(--t2)">CHP 위치</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 예산 탭 ════ -->
+<div class="page" id="page-budget">
+  <div class="ph">
+    <div class="ph-bar"></div><span class="ph-ttl">예산 관리</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+      <div class="budget-year-nav" style="margin-bottom:0">
+        <div class="budget-year-btn" id="budget-prev-yr"><i class="ico"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></i></div>
+        <div class="budget-year-label" id="budget-year-label">2026</div>
+        <div class="budget-year-btn" id="budget-next-yr"><i class="ico"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></i></div>
+      </div>
+      <button class="btn-red" onclick="saveBudget()">저장</button>
+    </div>
+  </div>
+  <div class="tab-bar" style="max-width:400px">
+    <div class="tab-btn on" data-tab="budget-inv">투자예산</div>
+    <div class="tab-btn" data-tab="budget-op">운영예산</div>
+    <div class="tab-btn" data-tab="budget-review">투자심의예산</div>
+  </div>
+  <div class="tab-content on" id="budget-inv"><div id="inv-content"></div></div>
+  <div class="tab-content" id="budget-op"><div id="op-content"></div></div>
+  <div class="tab-content" id="budget-review"><div id="review-content"></div></div>
+</div>
+
+</div></div><!-- /.ct /.layout -->
+<div class="toast" id="toast"></div>
+
+<!-- ════ 모달들 ════ -->
+<div class="modal-overlay" id="m-kpi"><div class="modal" style="max-width:560px">
+  <div class="modal-hd"><div class="modal-ttl">KPI 수정</div><div class="modal-x" onclick="closeM('m-kpi')">✕</div></div>
+  <div id="kpi-modal-body" style="display:flex;flex-direction:column;gap:14px"></div>
+  <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-kpi')">취소</button><button class="btn-red" onclick="saveKpi()">저장</button></div>
+</div></div>
+
+<div class="modal-overlay" id="m-design"><div class="modal" style="max-width:400px">
+  <div class="modal-hd"><div class="modal-ttl">프로젝트 생성</div><div class="modal-x" onclick="closeM('m-design')">✕</div></div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="fg"><label class="fl">공사명 *</label><input class="fi" id="d-name" placeholder="예) 하남시 2단계 열배관 공사"></div>
+    <div class="fg"><label class="fl">담당자</label><input class="fi" id="d-designer" placeholder="담당자 이름"></div>
+  </div>
+  <div style="font-size:10px;color:var(--t3);margin-top:10px;background:var(--bg);border-radius:6px;padding:8px">💡 생성 후 프로젝트를 클릭하면 물량산출 화면으로 이동합니다.</div>
+  <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-design')">취소</button><button class="btn-red" onclick="createDesign()">생성</button></div>
+</div></div>
+
+<div class="modal-overlay" id="m-order"><div class="modal" style="max-width:520px">
+  <div class="modal-hd"><div class="modal-ttl">발주 등록</div><div class="modal-x" onclick="closeM('m-order')">✕</div></div>
+  <div style="font-size:11px;color:var(--t3);background:var(--rl);border-radius:7px;padding:10px;margin-bottom:14px;border:1px solid var(--rb)">💡 발주 후 공사현황 탭에 자동 등록됩니다.</div>
+  <div class="fg2">
+    <div class="fg"><label class="fl">공사명</label><input class="fi" id="ord-name" readonly style="background:#F0F0F0"></div>
+    <div class="fg"><label class="fl">총 공사비</label><input class="fi" id="ord-cost" readonly style="background:#F0F0F0"></div>
+    <div class="fg"><label class="fl">전체 물량(km)</label><input class="fi" id="ord-km" type="number" step="0.01"></div>
+    <div class="fg"><label class="fl">인입 개소</label><input class="fi" id="ord-ea" type="number"></div>
+    <div class="fg"><label class="fl">공사 시작일</label><input class="fi" id="ord-start" type="date"></div>
+    <div class="fg"><label class="fl">공사 종료일</label><input class="fi" id="ord-end" type="date"></div>
+    <div class="fg"><label class="fl">올해 계획(km)</label><input class="fi" id="ord-plan" type="number" step="0.01"></div>
+    <div class="fg"><label class="fl">담당자</label><input class="fi" id="ord-mgr"></div>
+    <div class="fg" style="grid-column:1/-1">
+      <label class="fl">예산 구분</label>
+      <div style="display:flex;gap:16px;padding:8px 0">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer">
+          <input type="radio" name="ord-budget-type" value="투자예산" checked> 투자예산
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer">
+          <input type="radio" name="ord-budget-type" value="운영예산"> 운영예산
+        </label>
+      </div>
+      <div style="font-size:9px;color:var(--t3)">💡 투자예산 선택 시 예산탭 투자예산에 위례CHP·하남CHP 항목이 자동 추가됩니다.</div>
+    </div>
+    <div class="fg" style="grid-column:1/-1">
+      <label class="fl">투자심의 예산 연결</label>
+      <select class="fs" id="ord-review-id" onchange="onOrderReviewSelect(this.value)"><option value="">-- 선택 안함 --</option></select>
+    </div>
+  </div>
+  <div id="ord-review-info" style="display:none;background:var(--rl);border:1px solid var(--rb);border-radius:7px;padding:8px 12px;font-size:10px;margin-top:8px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--t2)">심의예산</span><span style="font-weight:700;color:var(--red)" id="ord-review-budget">-</span></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--t2)">현재 잔액</span><span style="font-weight:700;color:var(--pur)" id="ord-review-remain">-</span></div>
+    <div style="color:var(--t3);font-size:9px">💡 발주 확정 시 낙찰금액이 해당 투자심의 예산의 다음 차수로 자동 등록됩니다.</div>
+  </div>
+  <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-order')">취소</button><button class="btn-red" onclick="submitOrder()">발주 확정</button></div>
+</div></div>
+
+<div class="modal-overlay" id="m-const">
+  <div class="modal" style="max-width:600px;width:100%">
+    <div class="modal-hd">
+      <span id="m-const-ttl">공사 추가</span>
+      <button class="modal-x" onclick="closeM('m-const')">✕</button>
+    </div>
+
+    <div class="fg" style="margin-bottom:12px">
+      <label class="fl">공사명 *</label>
+      <input class="fi" id="c-name" placeholder="공사명을 입력하세요">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div>
+        <label class="fl" style="margin-bottom:6px">전체물량</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">km</label>
+            <input class="fi" id="c-km" type="number" placeholder="0" oninput="calcConstRate()" style="width:100%">
+          </div>
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">개소</label>
+            <input class="fi" id="c-ea" type="number" placeholder="0" oninput="calcConstRate()" style="width:100%">
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="fl" style="margin-bottom:6px">올해계획</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">km</label>
+            <input class="fi" id="c-plan-km" type="number" placeholder="0" style="width:100%">
+          </div>
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">개소</label>
+            <input class="fi" id="c-plan-ea" type="number" placeholder="0" style="width:100%">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="fg">
+        <label class="fl">시작일</label>
+        <input class="fi" id="c-start" type="date">
+      </div>
+      <div class="fg">
+        <label class="fl">종료일</label>
+        <input class="fi" id="c-end" type="date">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div>
+        <label class="fl" style="margin-bottom:6px">이번달 시공</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">km</label>
+            <input class="fi" id="c-month-km" type="number" placeholder="0" style="width:100%">
+          </div>
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">개소</label>
+            <input class="fi" id="c-month-ea" type="number" placeholder="0" style="width:100%">
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="fl" style="margin-bottom:6px">누적시공</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">km</label>
+            <input class="fi" id="c-accum-km" type="number" placeholder="0" oninput="calcConstRate()" style="width:100%">
+          </div>
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">개소</label>
+            <input class="fi" id="c-accum-ea" type="number" placeholder="0" oninput="calcConstRate()" style="width:100%">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="fg" style="justify-content:flex-end">
+  <label class="fl">담당자</label>
+  <input class="fi" id="c-mgr" placeholder="담당자명">
+</div>
+      <div>
+        <label class="fl" style="margin-bottom:6px">누적공정률 (%)</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">km 기준</label>
+            <input class="fi" id="c-rate-km" type="text" placeholder="자동계산"
+              style="background:var(--bg);color:var(--blue);font-weight:700;cursor:default" readonly>
+          </div>
+          <div>
+            <label class="fl" style="font-size:9px;color:var(--t3);margin-bottom:3px">개소 기준</label>
+            <input class="fi" id="c-rate-ea" type="text" placeholder="자동계산"
+              style="background:var(--bg);color:var(--green);font-weight:700;cursor:default" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fg" style="margin-bottom:12px">
+      <label class="fl">금일 작업계획</label>
+      <input class="fi" id="c-today" placeholder="오늘 작업 내용을 입력하세요">
+    </div>
+
+    <div class="fg" style="margin-bottom:4px">
+      <label class="fl">투자심의 예산 연결</label>
+      <select class="fs" id="c-review-id" onchange="onConstReviewSelect(this.value)">
+        <option value="">-- 선택 안함 --</option>
+      </select>
+    </div>
+
+    <div id="c-review-info" style="display:none;background:var(--rl);border:1px solid var(--rb);
+         border-radius:8px;padding:8px 12px;font-size:10px;margin-bottom:8px">
+      <span style="color:var(--t3)">심의예산</span>
+      <strong id="c-review-budget" style="color:var(--red);margin:0 8px"></strong>
+      <span style="color:var(--t3)">잔액</span>
+      <strong id="c-review-remain" style="color:var(--pur);margin-left:8px"></strong>
+    </div>
+
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeM('m-const')">취소</button>
+      <button class="btn-red" id="c-submit-btn" onclick="submitConst()">추가</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal-overlay" id="m-archive"><div class="modal" style="max-width:560px">
+  <div class="modal-hd"><div class="modal-ttl" id="m-arch-ttl">준공자료 등록</div><div class="modal-x" onclick="closeM('m-archive')">✕</div></div>
+  <div class="fg2">
+    <div class="fg" style="grid-column:1/-1"><label class="fl">공사명 *</label><input class="fi" id="a-name"></div>
+    <div class="fg"><label class="fl">공사년도</label><input class="fi" id="a-year" type="number"></div>
+    <div class="fg"><label class="fl">시공사</label><input class="fi" id="a-company"></div>
+    <div class="fg"><label class="fl">담당자</label><input class="fi" id="a-mgr"></div>
+    <div class="fg"><label class="fl">공사기간</label><input class="fi" id="a-period" placeholder="2025.03 ~ 2025.11"></div>
+    <div class="fg"><label class="fl">최초계약가(원)</label><input class="fi" id="a-contract" type="number"></div>
+    <div class="fg"><label class="fl">준공가(원)</label><input class="fi" id="a-final" type="number"></div>
+    <div class="fg" style="grid-column:1/-1"><label class="fl">비고</label><textarea class="fta" id="a-note"></textarea></div>
+  </div>
+  <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-archive')">취소</button><button class="btn-red" id="a-submit-btn" onclick="submitArchive()">등록</button></div>
+</div></div>
+
+<!-- 단가 설정 모달 -->
+<div class="modal-overlay" id="m-up">
+  <div class="modal" style="max-width:900px">
+    <div class="modal-hd"><div class="modal-ttl">단가 설정</div><div class="modal-x" onclick="closeM('m-up')">✕</div></div>
+    <div class="tab-bar" style="max-width:100%">
+      <div class="tab-btn on" data-tab="up-standard">단가산출근거</div>
+      <div class="tab-btn" data-tab="up-labor">노임단가</div>
+      <div class="tab-btn" data-tab="up-material">물가정보</div>
+      <div class="tab-btn" data-tab="up-quoteMaterial">견적자재</div>
+      <div class="tab-btn" data-tab="up-extraExpense">별도경비</div>
+      <div class="tab-btn" data-tab="up-ratio">제비율</div>
+      <div class="tab-btn" data-tab="up-default-summary">기본내역서</div>
+      <div class="tab-btn" data-tab="up-mprice">M당단가</div>
+    </div>
+    <!-- 노임단가 -->
+    <div class="tab-content" id="up-labor">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--t3)">연도별 단가 프로젝트를 생성하여 관리하세요</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateUPProject('labor')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 단가 프로젝트</button>
+      </div>
+      <div id="up-labor-projects" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="up-labor-detail" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <span id="up-labor-detail-title" style="font-size:12px;font-weight:700;color:var(--t1)">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:11px" onclick="excelDownload('labor')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></i> 엑셀 다운로드</button>
+            <button class="btn-ghost" style="font-size:11px" onclick="excelUpload('labor')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 업로드</button>
+            <span style="font-size:9px;color:var(--t3);align-self:center">※ 코드가 같으면 단가 자동 업데이트</span>
+            <button class="btn-red" style="font-size:11px" onclick="addUPRow('labor')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 항목 추가</button>
+            <button class="btn-ghost" style="font-size:11px;color:var(--red)" onclick="deleteUPProject('labor')">삭제</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;overflow-y:auto">
+          <table><thead><tr><th style="width:90px">코드</th><th>명칭</th><th style="width:120px">규격</th><th style="width:130px;text-align:right">단가(원/일)</th><th style="width:150px">비고</th><th style="width:36px"></th></tr></thead>
+          <tbody id="up-labor-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <!-- 물가정보 -->
+    <div class="tab-content" id="up-material">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--t3)">유류비, 자재단가 등 물가정보를 업로드하여 관리하세요</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateUPProject('material')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 물가정보 프로젝트</button>
+      </div>
+      <div id="up-material-projects" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="up-material-detail" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <span id="up-material-detail-title" style="font-size:12px;font-weight:700;color:var(--t1)">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:11px" onclick="excelDownload('material')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></i> 엑셀 다운로드</button>
+            <button class="btn-ghost" style="font-size:11px" onclick="excelUpload('material')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 업로드</button>
+            <span style="font-size:9px;color:var(--t3);align-self:center">※ 코드가 같으면 단가 자동 업데이트</span>
+            <button class="btn-red" style="font-size:11px" onclick="addUPRow('material')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 항목 추가</button>
+            <button class="btn-ghost" style="font-size:11px;color:var(--red)" onclick="deleteUPProject('material')">삭제</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;overflow-y:auto">
+          <table><thead><tr>
+  <th style="width:90px">코드번호</th>
+  <th>명칭</th>
+  <th style="width:160px">규격</th>
+  <th style="width:55px;text-align:center">단위</th>
+  <th style="width:120px;text-align:right">단가(원)</th>
+  <th style="width:130px">비고</th>
+  <th style="width:36px"></th>
+</tr></thead>
+<tbody id="up-material-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <!-- 단가산출근거 -->
+    <div class="tab-content on" id="up-standard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--t3)">표준품셈/별도품셈 역할의 단가산출근거를 업로드하여 관리하세요</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateUPProject('standard')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 단가산출근거 프로젝트</button>
+      </div>
+      <div id="up-standard-projects" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="up-standard-detail" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <span id="up-standard-detail-title" style="font-size:12px;font-weight:700;color:var(--t1)">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:11px" onclick="excelDownload('standard')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></i> 엑셀 다운로드</button>
+            <button class="btn-ghost" style="font-size:11px" onclick="excelUpload('standard')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 업로드</button>
+            <span style="font-size:9px;color:var(--t3);align-self:center">※ 코드가 같으면 단가 자동 업데이트</span>
+            <button class="btn-red" style="font-size:11px" onclick="addUPRow('standard')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 항목 추가</button>
+            <button class="btn-ghost" style="font-size:11px;color:var(--red)" onclick="deleteUPProject('standard')">삭제</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;overflow-y:auto">
+          <table><thead><tr><th style="width:90px">코드</th><th>명칭</th><th style="width:120px">규격</th><th style="width:130px;text-align:right">단가(원)</th><th style="width:150px">비고</th><th style="width:36px"></th></tr></thead>
+          <tbody id="up-standard-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <!-- 견적자재 -->
+    <div class="tab-content" id="up-quoteMaterial">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--t3)">이중보온관 등 견적 자재 단가를 업로드하여 관리하세요</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateUPProject('quoteMaterial')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 견적자재 프로젝트</button>
+      </div>
+      <div id="up-quoteMaterial-projects" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="up-quoteMaterial-detail" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <span id="up-quoteMaterial-detail-title" style="font-size:12px;font-weight:700;color:var(--t1)">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:11px" onclick="excelDownload('quoteMaterial')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></i> 엑셀 다운로드</button>
+            <button class="btn-ghost" style="font-size:11px" onclick="excelUpload('quoteMaterial')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 업로드</button>
+            <span style="font-size:9px;color:var(--t3);align-self:center">※ 코드가 같으면 단가 자동 업데이트</span>
+            <button class="btn-red" style="font-size:11px" onclick="addUPRow('quoteMaterial')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 항목 추가</button>
+            <button class="btn-ghost" style="font-size:11px;color:var(--red)" onclick="deleteUPProject('quoteMaterial')">삭제</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;overflow-y:auto">
+          <table><thead><tr>
+  <th style="width:90px">코드번호</th>
+  <th>명칭</th>
+  <th style="width:160px">규격</th>
+  <th style="width:55px;text-align:center">단위</th>
+  <th style="width:120px;text-align:right">단가(원)</th>
+  <th style="width:130px">비고</th>
+  <th style="width:36px"></th>
+</tr></thead>
+<tbody id="up-quoteMaterial-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <!-- 별도경비 -->
+    <div class="tab-content" id="up-extraExpense">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--t3)">단가산출근거와 별도로 적용할 경비 단가를 업로드하여 관리하세요</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateUPProject('extraExpense')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 별도경비 프로젝트</button>
+      </div>
+      <div id="up-extraExpense-projects" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="up-extraExpense-detail" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <span id="up-extraExpense-detail-title" style="font-size:12px;font-weight:700;color:var(--t1)">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:11px" onclick="excelDownload('extraExpense')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></i> 엑셀 다운로드</button>
+            <button class="btn-ghost" style="font-size:11px" onclick="excelUpload('extraExpense')"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 업로드</button>
+            <span style="font-size:9px;color:var(--t3);align-self:center">※ 코드가 같으면 단가 자동 업데이트</span>
+            <button class="btn-red" style="font-size:11px" onclick="addUPRow('extraExpense')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 항목 추가</button>
+            <button class="btn-ghost" style="font-size:11px;color:var(--red)" onclick="deleteUPProject('extraExpense')">삭제</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;overflow-y:auto">
+          <table><thead><tr>
+  <th style="width:90px">코드번호</th>
+  <th>명칭</th>
+  <th style="width:160px">규격</th>
+  <th style="width:55px;text-align:center">단위</th>
+  <th style="width:120px;text-align:right">단가(원)</th>
+  <th style="width:130px">비고</th>
+  <th style="width:36px"></th>
+</tr></thead>
+<tbody id="up-extraExpense-body"></tbody></table>
+        </div>
+      </div>
+    </div>
+    <!-- 제비율 -->
+    <div class="tab-content" id="up-ratio">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div style="font-size:11px;color:var(--t3)">공사 유형별 제비율을 관리하고 적용할 수 있습니다</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateRatio()"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 제비율 생성</button>
+      </div>
+      <div class="ratio-list-wrap" id="ratio-card-list"></div>
+      <div class="ratio-detail-wrap" id="ratio-detail-wrap" style="display:none">
+        <div class="ratio-detail-hd">
+          <span id="ratio-detail-title">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:10px;padding:4px 10px" onclick="applyRatio()">✅ 이 제비율 적용</button>
+            <button class="btn-ghost" style="font-size:10px;padding:4px 10px;color:var(--red)" onclick="deleteRatio()">삭제</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" style="max-height:300px;overflow-y:auto">
+          <table><thead><tr><th>항목명</th><th style="width:140px;text-align:right">비율(%)</th><th style="width:200px">비고</th></tr></thead>
+          <tbody id="up-ratio-body"></tbody></table>
+        </div>
+      </div>
+      <div id="ratio-applied-info" style="display:none;margin-top:10px;background:var(--gl);border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;font-size:11px;color:var(--green)">
+        ✅ 현재 적용 중인 제비율: <strong id="ratio-applied-name">-</strong>
+      </div>
+    </div>
+    <!-- M당단가 -->
+    <div class="tab-content" id="up-mprice">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-size:11px;color:var(--t3)">연도별 M당단가 프로젝트를 생성하고 엑셀을 업로드하세요</div>
+        <button class="btn-red" style="font-size:11px" onclick="openCreateUPProject('mprice')"><i class="ico"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></i> 새 M당단가 프로젝트</button>
+      </div>
+      <div id="up-mprice-projects" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px"></div>
+      <div id="up-mprice-detail" style="display:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg);border-radius:8px;margin-bottom:8px">
+          <span id="up-mprice-detail-title" style="font-size:12px;font-weight:700;color:var(--t1)">-</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn-ghost" style="font-size:11px" onclick="excelUploadMprice()"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></i> 엑셀 업로드</button>
+            <button class="btn-ghost" style="font-size:11px" onclick="excelDownloadMprice()"><i class="ico"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></i> 엑셀 다운로드</button>
+            <button class="btn-ghost" style="font-size:11px;color:var(--red)" onclick="deleteUPProject('mprice')">삭제</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;max-height:380px;overflow-y:auto">
+          <table>
+            <thead>
+              <tr>
+                <th style="min-width:60px">관경(A)</th>
+                <th colspan="4" style="text-align:center;background:#F0F8F0;color:var(--green)">비포장구간 - 비도심지</th>
+                <th colspan="4" style="text-align:center;background:#FFF0F0;color:var(--red)">비포장구간 - 도심지</th>
+                <th colspan="4" style="text-align:center;background:#F0F4FF;color:var(--blue)">포장구간 - 비도심지</th>
+                <th colspan="4" style="text-align:center;background:#FFF7ED;color:var(--ora)">포장구간 - 도심지</th>
+                <th style="min-width:80px;background:#F3F0FF;color:var(--pur)">강관압입</th>
+                <th style="min-width:80px;background:#F3F0FF;color:var(--pur)">하천횡단</th>
+                <th style="min-width:80px;background:#F3F0FF;color:var(--pur)">하천종단</th>
+              </tr>
+              <tr>
+                <th></th>
+                <th style="background:#F0F8F0;color:var(--t3);font-size:9px">공사비</th><th style="background:#F0F8F0;color:var(--t3);font-size:9px">자재비</th><th style="background:#F0F8F0;color:var(--t3);font-size:9px">N.D.T</th><th style="background:#F0F8F0;font-weight:700;color:var(--green);font-size:9px">계</th>
+                <th style="background:#FFF0F0;color:var(--t3);font-size:9px">공사비</th><th style="background:#FFF0F0;color:var(--t3);font-size:9px">자재비</th><th style="background:#FFF0F0;color:var(--t3);font-size:9px">N.D.T</th><th style="background:#FFF0F0;font-weight:700;color:var(--red);font-size:9px">계</th>
+                <th style="background:#F0F4FF;color:var(--t3);font-size:9px">공사비</th><th style="background:#F0F4FF;color:var(--t3);font-size:9px">자재비</th><th style="background:#F0F4FF;color:var(--t3);font-size:9px">N.D.T</th><th style="background:#F0F4FF;font-weight:700;color:var(--blue);font-size:9px">계</th>
+                <th style="background:#FFF7ED;color:var(--t3);font-size:9px">공사비</th><th style="background:#FFF7ED;color:var(--t3);font-size:9px">자재비</th><th style="background:#FFF7ED;color:var(--t3);font-size:9px">N.D.T</th><th style="background:#FFF7ED;font-weight:700;color:var(--ora);font-size:9px">계</th>
+                <th style="background:#F3F0FF;font-size:9px"></th><th style="background:#F3F0FF;font-size:9px"></th><th style="background:#F3F0FF;font-size:9px"></th>
+              </tr>
+            </thead>
+            <tbody id="up-mprice-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- 기본내역서 탭 내용 -->
+<div class="tab-content" id="up-default-summary">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+    <div style="font-size:11px;color:var(--t3)">
+      새 프로젝트 생성 시 자동으로 불러올 기본 내역서 템플릿입니다
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-ghost" style="font-size:11px" onclick="uploadDefaultSummaryTemplate()">
+        엑셀 업로드
+      </button>
+      <button class="btn-red" style="font-size:11px" onclick="saveCurrentAsDefault()">
+        현재 프로젝트 내역서를 템플릿으로 저장
+      </button>
+    </div>
+  </div>
+  <div style="font-size:11px;color:var(--t2);padding:10px 14px;background:var(--bg);border-radius:8px">
+    현재 템플릿: <strong id="default-summary-count">확인 중...</strong>
+  </div>
+</div>
+    <div class="modal-ft">
+      <button class="btn-ghost" onclick="closeM('m-up')">취소</button>
+      <button class="btn-red" onclick="saveUP()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 제비율 생성 모달 -->
+<div class="modal-overlay" id="m-ratio">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-hd"><div class="modal-ttl">제비율 생성</div><div class="modal-x" onclick="closeM('m-ratio')">✕</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="fg"><label class="fl">제비율 명칭 *</label><input class="fi" id="ratio-new-name" placeholder="예) 도시가스 배관공사, 열배관 공사 등"></div>
+      <div class="fg"><label class="fl">설명</label><input class="fi" id="ratio-new-desc" placeholder="간단한 설명"></div>
+      <hr class="fhr">
+      <div style="font-size:11px;font-weight:600;color:var(--t2);margin-bottom:4px">제비율 항목 설정</div>
+      <div class="tbl-wrap">
+        <table><thead><tr><th>항목명</th><th style="width:140px;text-align:right">비율(%)</th><th style="width:180px">비고</th></tr></thead>
+        <tbody id="ratio-new-body"></tbody></table>
+      </div>
+      <div style="font-size:10px;color:var(--t3);background:var(--bg);border-radius:6px;padding:8px">💡 기존 적용 중인 제비율을 기본값으로 불러왔습니다. 수정 후 저장하세요.</div>
+    </div>
+    <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-ratio')">취소</button><button class="btn-red" onclick="saveNewRatio()">저장</button></div>
+  </div>
+</div>
+
+<!-- 단가 프로젝트 생성 모달 -->
+<div class="modal-overlay" id="m-up-project">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hd"><div class="modal-ttl" id="up-project-modal-title">새 단가 프로젝트</div><div class="modal-x" onclick="closeM('m-up-project')">✕</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="fg"><label class="fl">프로젝트명 *</label><input class="fi" id="up-project-name" placeholder="예) 2025년 노임단가"></div>
+      <div class="fg"><label class="fl">적용 연도</label><input class="fi" id="up-project-year" type="number" placeholder="2026"></div>
+      <div class="fg"><label class="fl">설명</label><input class="fi" id="up-project-desc" placeholder="간단한 설명"></div>
+    </div>
+    <div style="font-size:10px;color:var(--t3);margin-top:10px;background:var(--bg);border-radius:6px;padding:8px">💡 생성 후 엑셀 업로드 또는 직접 입력으로 단가를 등록하세요.</div>
+    <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-up-project')">취소</button><button class="btn-red" onclick="saveUPProject()">생성</button></div>
+  </div>
+</div>
+
+<!-- 관련 법령 팝업 (공용) -->
+<div class="modal-overlay" id="m-law"><div class="modal" style="max-width:560px">
+  <div class="modal-hd"><div class="modal-ttl" id="law-modal-title">관련 법령</div><div class="modal-x" onclick="closeM('m-law')">✕</div></div>
+  <div id="law-modal-body"></div>
+  <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-law')">닫기</button></div>
+</div></div>
+
+<!-- 외부 도구 모달 (배관위험성평가 / 투자비산출) -->
+<div class="modal-overlay" id="m-ext"><div class="modal" id="ext-modal-box" style="max-width:95vw;width:1280px;height:90vh;padding:0;display:flex;flex-direction:column">
+  <div class="modal-hd" style="margin:0;padding:12px 16px;border-bottom:.5px solid var(--bg)">
+    <div class="modal-ttl" id="ext-modal-title">외부 도구</div>
+    <div style="display:flex;gap:6px">
+      <div class="modal-x" id="ext-modal-full-btn" onclick="toggleExtFull()" title="전체화면">⛶</div>
+      <div class="modal-x" onclick="closeExternal()">✕</div>
+    </div>
+  </div>
+  <iframe id="ext-modal-frame" src="about:blank" style="flex:1;width:100%;border:0"></iframe>
+</div></div>
+
+<!-- 준공자료 상세 모달 -->
+<div class="modal-overlay" id="m-arch-detail"><div class="modal" style="max-width:500px">
+  <div class="modal-hd"><div class="modal-ttl" id="arch-detail-ttl">-</div><div class="modal-x" onclick="closeM('m-arch-detail')">✕</div></div>
+  <div id="arch-detail-body"></div>
+  <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-arch-detail')">닫기</button></div>
+</div></div>
+
+<!-- 계약변경 등록 모달 -->
+<div class="modal-overlay" id="m-contract-change">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-hd"><div class="modal-ttl" id="cc-seq-label">계약변경</div><div class="modal-x" onclick="closeM('m-contract-change')">✕</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="fg"><label class="fl">변경일 *</label><input class="fi" id="cc-date" type="date"></div>
+      <div class="fg"><label class="fl">변경사유 *</label><textarea class="fi" id="cc-reason" rows="3" style="resize:vertical;min-height:70px" placeholder="예) 물량 변경, 설계 변경 등"></textarea></div>
+      <div class="fg"><label class="fl">변경 계약금액(원) *</label><input class="fi" id="cc-new-amount" type="number" placeholder="0"><div id="cc-diff-amt" style="font-size:11px;margin-top:5px"></div></div>
+      <div class="fg"><label class="fl">변경 공사기간</label><input class="fi" id="cc-new-period" placeholder="예) 2025.03 ~ 2026.12"></div>
+      <div class="fg">
+        <label class="fl">변경내역서</label>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button class="btn-ghost" style="font-size:11px" onclick="uploadCCStmt()">엑셀 업로드</button>
+          <span id="cc-stmt-status" style="font-size:11px;color:var(--t3)">미업로드</span>
+        </div>
+        <div style="font-size:10px;color:var(--t3);margin-top:4px">저장 후 내역서 탭에서 나중에 등록도 가능합니다</div>
+      </div>
+    </div>
+    <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-contract-change')">취소</button><button class="btn-red" onclick="saveCtChange()">저장</button></div>
+  </div>
+</div>
+
+<!-- 계약 기본정보 수정 모달 -->
+<div class="modal-overlay" id="m-contract-info">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hd"><div class="modal-ttl">계약 기본정보</div><div class="modal-x" onclick="closeM('m-contract-info')">✕</div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="fg"><label class="fl">계약업체</label><input class="fi" id="ci-company" placeholder="시공사 이름"></div>
+      <div class="fg"><label class="fl">계약번호</label><input class="fi" id="ci-contractno" placeholder="예) CTR250500038"></div>
+      <div class="fg"><label class="fl">발주기관(사)</label><input class="fi" id="ci-issuer" placeholder="예) 나래에너지서비스(주)"></div>
+    </div>
+    <div style="font-size:10px;color:var(--t3);margin-top:10px;background:var(--bg);padding:8px;border-radius:6px">
+      💡 공사명·기간·금액은 공사 등록 정보에서 자동으로 가져옵니다.
+    </div>
+    <div class="modal-ft"><button class="btn-ghost" onclick="closeM('m-contract-info')">취소</button><button class="btn-red" onclick="saveCtInfo()">저장</button></div>
+  </div>
+</div>
+
+
+<!-- JS (분리) -->
+ <script src="js/construction.js"></script>
+ <script src="js/construction_chakong.js"></script>
+ <script src="js/construction_bojeung.js"></script>
+ <script src="js/input_amout.js"></script>
+ <script src="js/design_amount.js"></script>
+ <script src="js/design_dash.js"></script>
+ <script src="js/design_unitPrice.js"></script>
+ <script src="js/gis.js"></script>
+ <script src="js/gisung.js"></script>
+ <script src="js/contract.js"></script>
+ <script src="js/calendar.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/calc-earth-unit.js"></script> //단위량
+<script src="js/calc-earth.js"></script>
+<script src="js/pavement.js"></script>
+<script src="js/structure.js"></script>
+<script src="js/temporary.js"></script>
+<script src="js/piping.js"></script>
+<script src="js/subsidiary.js"></script>
+<script src="js/management.js"></script>
+<script src="js/materialSummary.js"></script>
+<script src="js/ndt.js"></script>
+<script src="js/unitMaterial.js"></script>
+<script src="js/app.js"></script>
+<script src="js/cost_statement.js"></script>
+</body>
+</html>

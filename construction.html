@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나래에너지서비스 — 건설공사 플랫폼</title>
+<link rel="icon" href="data:,">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+<style>
+:root{
+  --navy:#1A2B40;--navy2:#243855;--amber:#E8822A;--amber2:#F5A055;
+  --warm:#ffffff;--warm2:#F5F7FA;--warm3:#EBF0F7;--slate:#7A8A9D;
+  --text:#1A2B40;--text2:#4A5A6E;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--warm);color:var(--text);line-height:1.6}
+
+/* ── NAV ── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:14px 0;background:#fff;box-shadow:0 1px 12px rgba(0,0,0,.08);transition:box-shadow .3s}
+#nav.scrolled{box-shadow:0 2px 20px rgba(0,0,0,.12)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;text-decoration:none}
+.logo-img{height:52px;width:auto;object-fit:contain;display:block}
+.nav-links{display:flex;gap:28px;list-style:none;align-items:center}
+.nav-links>li>a{color:var(--text);text-decoration:none;font-size:18px;font-weight:700;transition:color .2s;display:flex;align-items:center;gap:4px}
+.nav-links>li>a:hover{color:var(--amber)}
+.nav-caret{font-size:9px;opacity:.7;transition:transform .2s;display:inline-block}
+/* ── DROPDOWN ── */
+.nav-dropdown{position:relative}
+.nav-dropdown:hover .nav-caret{transform:rotate(180deg)}
+.nav-dropdown-menu{
+  position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(-6px);
+  background:#fff;
+  border:1px solid rgba(0,0,0,.09);border-radius:10px;
+  padding:6px 0;min-width:150px;list-style:none;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .18s,transform .18s;
+  box-shadow:0 8px 28px rgba(0,0,0,.12);
+}
+.nav-dropdown:hover .nav-dropdown-menu{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transform:translateX(-50%) translateY(0);
+}
+.nav-dropdown-menu a{
+  display:block;padding:10px 20px;
+  color:var(--text);text-decoration:none;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  transition:background .15s,color .15s;
+}
+.nav-dropdown-menu a:hover{background:var(--warm2);color:var(--amber)}
+.nav-dropdown-menu li+li{border-top:1px solid rgba(0,0,0,.05)}
+.nav-mobile-btn{display:none;background:none;border:none;color:#fff;cursor:pointer;padding:4px}
+
+/* ── HERO SCROLL ANIMATION ── */
+#hero-wrapper{position:relative;height:750vh}
+#hero{position:sticky;top:0;height:100vh;overflow:hidden}
+#hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-overlay{position:absolute;inset:0;background:none;pointer-events:none}
+/* Content phases */
+.hero-phase{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:opacity,transform}
+.hero-inner{max-width:1280px;margin:0 auto;padding:120px 32px 80px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;width:100%}
+/* Preloader */
+#hero-loader{position:absolute;inset:0;background:#071627;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;transition:opacity .7s ease}
+.loader-logo{font-size:26px;font-weight:800;color:#fff;margin-bottom:36px;letter-spacing:-.5px}
+.loader-logo em{color:var(--amber);font-style:normal}
+.loader-bar-wrap{width:180px;height:2px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.loader-bar{height:100%;background:var(--amber);width:0%;border-radius:2px}
+.loader-pct{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:1px}
+/* Scroll hint */
+#scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;color:rgba(255,255,255,.45);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;pointer-events:none}
+.scroll-arrow{width:22px;height:22px;border-right:1.5px solid rgba(255,255,255,.45);border-bottom:1.5px solid rgba(255,255,255,.45);transform:rotate(45deg);animation:arrowBounce 1.5s ease-in-out infinite}
+@keyframes arrowBounce{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.35}50%{transform:rotate(45deg) translate(5px,5px);opacity:1}}
+/* ── HERO INFO PANELS ── */
+.ph-wrap{width:100%;max-width:960px;padding:0 32px}
+.ph-eyebrow{font-size:14px;font-weight:700;letter-spacing:.5px;color:#0D2B4E;margin-bottom:16px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);padding:8px 18px;border-radius:100px;border:1px solid rgba(255,255,255,.9);box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.ph-eyebrow svg{opacity:.7}
+.ph-grid{display:grid;gap:14px;margin-bottom:20px}
+.ph-grid.col2{grid-template-columns:1fr 1fr}
+.ph-grid.col3{grid-template-columns:repeat(3,1fr)}
+.ph-grid.col4{grid-template-columns:repeat(4,1fr)}
+.ph-card{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.7);border-radius:14px;padding:20px 24px;box-shadow:0 4px 24px rgba(0,0,0,.12);backdrop-filter:blur(18px)}
+.ph-card.wide{grid-column:1/-1}
+.ph-lbl{font-size:13px;font-weight:700;letter-spacing:.3px;color:#2D5A8E;margin-bottom:8px}
+.ph-val{font-size:clamp(34px,4vw,50px);font-weight:900;color:#111111;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-1.5px}
+.ph-val .unit{font-size:100%;color:#111111;font-weight:900;letter-spacing:-1px;margin-left:2px}
+.ph-val .sign-up{color:#16a34a}.ph-val .sign-dn{color:#dc2626}
+.ph-sub{font-size:13px;color:#3A6080;margin-top:7px;font-weight:500}
+.ph-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.ph-dot{width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 8px #16a34a;flex-shrink:0}
+.ph-dot.warn{background:#ca8a04;box-shadow:0 0 8px #ca8a04}
+/* weather weekly row */
+.ph-weekly{display:flex;justify-content:space-between;gap:6px}
+.ph-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;background:rgba(255,255,255,.7);border-radius:10px;border:1px solid rgba(0,0,0,.06)}
+.ph-day-nm{font-size:11px;font-weight:700;color:#2D5A8E}
+.ph-day-ico{font-size:22px;line-height:1}
+.ph-day-hi{font-size:14px;font-weight:800;color:#0D2B4E}
+.ph-day-lo{font-size:12px;color:#4A7FA5;font-weight:600}
+/* progress bar */
+.ph-bar-wrap{background:rgba(0,0,0,.08);border-radius:100px;height:6px;margin-top:8px;overflow:hidden}
+.ph-bar{height:100%;border-radius:100px;background:var(--amber)}
+/* detail btn */
+.ph-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);color:#0D2B4E;font-size:12px;font-weight:700;padding:8px 18px;border-radius:6px;text-decoration:none;cursor:pointer;transition:background .18s,transform .18s;box-shadow:0 3px 12px rgba(0,0,0,.12);backdrop-filter:blur(10px)}
+.ph-btn:hover{background:rgba(255,255,255,1);transform:translateY(-2px)}
+/* project rows */
+.ph-proj{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(0,0,0,.06)}
+.ph-proj:last-child{border-bottom:none}
+.ph-proj-nm{flex:1;font-size:14px;font-weight:600;color:var(--navy)}
+.ph-proj-pct{font-size:14px;font-weight:700;color:var(--amber);white-space:nowrap}
+
+.hero-label{display:inline-flex;align-items:center;gap:8px;background:rgba(232,130,42,.12);border:1px solid rgba(232,130,42,.3);color:var(--amber);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:6px 14px;border-radius:100px;margin-bottom:24px}
+.hero-h1{font-size:clamp(34px,4.2vw,58px);font-weight:800;color:#fff;line-height:1.15;letter-spacing:-1px;text-wrap:balance;margin-bottom:20px}
+.hero-h1 em{color:var(--amber);font-style:normal}
+.hero-sub{color:rgba(255,255,255,.7);font-size:17px;line-height:1.75;margin-bottom:36px;max-width:480px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{background:var(--amber);color:#fff;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background .2s,transform .2s;border:none;cursor:pointer;font-family:inherit}
+.btn-primary:hover{background:var(--amber2);transform:translateY(-2px)}
+.btn-secondary{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.28);color:#fff;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:background .2s,border-color .2s;backdrop-filter:blur(4px)}
+.btn-secondary:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5)}
+.hero-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:32px;backdrop-filter:blur(12px)}
+.hero-card-title{color:rgba(255,255,255,.5);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:24px}
+.hero-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hero-stat{padding:16px;background:rgba(255,255,255,.04);border-radius:10px;border:1px solid rgba(255,255,255,.07)}
+.hero-stat-val{font-size:30px;font-weight:900;color:var(--amber);line-height:1;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.hero-stat-label{font-size:11px;color:rgba(255,255,255,.5);font-weight:500}
+
+/* ── SHARED ── */
+.section{padding:96px 0}
+.section-inner{max-width:1280px;margin:0 auto;padding:0 32px}
+.section-eyebrow{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:10px;display:block}
+.section-h2{font-size:clamp(24px,2.6vw,38px);font-weight:700;color:var(--navy);line-height:1.25;letter-spacing:-.3px;text-wrap:balance;margin-bottom:14px}
+.section-h2.light{color:#fff}
+.section-desc{font-size:16px;color:var(--text2);line-height:1.8;max-width:540px}
+.section-desc.light{color:rgba(255,255,255,.65)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}.d4{transition-delay:.4s}
+
+/* ── STATS ── */
+#stats{background:var(--warm2);padding:72px 0;border-top:1px solid var(--warm3);border-bottom:1px solid var(--warm3)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat-item{text-align:center;padding:32px 24px;border-right:1px solid rgba(0,0,0,.07)}
+.stat-item:last-child{border-right:none}
+.stat-num{font-size:50px;font-weight:900;color:#111111;line-height:1;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.stat-sfx{font-size:26px;font-weight:700;color:#111111}
+.stat-label{font-size:14px;color:var(--text2);font-weight:500}
+.stat-sub{font-size:12px;color:var(--slate);margin-top:3px}
+
+/* ── SERVICES ── */
+#services{background:var(--warm)}
+.services-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:auto auto;gap:20px;margin-top:52px}
+.svc-card{background:#fff;border-radius:16px;padding:32px;border:1px solid var(--warm2);transition:box-shadow .22s,transform .22s;position:relative;overflow:hidden}
+.svc-card:hover{box-shadow:0 12px 40px rgba(11,31,58,.1);transform:translateY(-3px)}
+.svc-card.featured{grid-row:1/3;background:linear-gradient(145deg,var(--amber) 0%,#c96018 100%);border-color:transparent;padding:36px;display:flex;flex-direction:column}
+.svc-card.featured .svc-title{color:#0D2B4E}
+.svc-card.featured .svc-desc{color:#2C4260}
+.svc-card.featured .svc-link{color:#111111}
+.svc-card.featured .svc-icon{background:rgba(13,43,78,.1);color:#0D2B4E}
+.svc-icon{width:46px;height:46px;background:rgba(232,130,42,.1);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--amber);font-size:20px;margin-bottom:18px;flex-shrink:0}
+.svc-card.featured .svc-icon{background:rgba(13,43,78,.08)}
+.svc-title{font-size:19px;font-weight:700;color:var(--navy);margin-bottom:10px;letter-spacing:-.3px}
+.svc-desc{font-size:13.5px;color:var(--text2);line-height:1.7;flex:1}
+.svc-img{width:100%;height:160px;object-fit:cover;border-radius:10px;margin-top:20px;opacity:.65;flex-shrink:0}
+.svc-link{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-size:13px;font-weight:700;color:#111111;text-decoration:none;transition:gap .18s}
+.svc-link:hover{gap:10px;color:#0D2B4E}
+
+/* ── TECHNOLOGY ── */
+#technology{background:var(--warm2)}
+.tech-layout{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;margin-top:56px}
+.tech-img-wrap{position:relative;border-radius:18px;overflow:hidden;flex-shrink:0}
+.tech-img{width:100%;height:440px;object-fit:cover;display:block}
+.tech-badge{position:absolute;bottom:24px;left:24px;background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.tech-badge-val{font-size:28px;font-weight:900;color:var(--amber)}
+.tech-badge-lbl{font-size:12px;color:var(--slate)}
+.tech-steps{display:flex;flex-direction:column}
+.tech-step{display:flex;gap:18px;padding:22px 0;border-bottom:1px solid var(--warm2)}
+.tech-step:last-child{border-bottom:none}
+.tech-step-num{width:34px;height:34px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex-shrink:0;margin-top:2px}
+.tech-step-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.tech-step-desc{font-size:13.5px;color:var(--text2);line-height:1.65}
+
+/* ── PROJECTS ── */
+#projects{background:var(--warm)}
+.projects-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:48px}
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.proj-card{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--warm2);transition:box-shadow .22s,transform .22s}
+.proj-card:hover{box-shadow:0 12px 36px rgba(11,31,58,.1);transform:translateY(-4px)}
+.proj-img{width:100%;height:196px;object-fit:cover;display:block}
+.proj-body{padding:22px}
+.proj-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--amber);background:rgba(232,130,42,.1);padding:3px 10px;border-radius:100px;margin-bottom:9px}
+.proj-title{font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.proj-meta{font-size:13px;color:var(--slate);display:flex;gap:14px;flex-wrap:wrap}
+.proj-meta span{display:flex;align-items:center;gap:4px}
+
+/* ── TESTIMONIALS ── */
+#testimonials{background:var(--warm2)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:52px}
+.testi-card{background:#fff;border:1px solid var(--warm3);border-radius:14px;padding:28px;box-shadow:0 2px 16px rgba(0,0,0,.05)}
+.testi-quote{font-size:14.5px;color:var(--text2);line-height:1.78;margin-bottom:22px;padding-left:16px;border-left:3px solid var(--amber)}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover}
+.testi-name{font-size:14px;font-weight:700;color:var(--navy)}
+.testi-role{font-size:12px;color:var(--slate)}
+
+/* ── CTA ── */
+#cta{background:var(--warm2);padding:96px 0}
+.cta-layout{display:grid;grid-template-columns:1fr 1.15fr;gap:72px;align-items:center}
+.cta-checklist{display:flex;flex-direction:column;gap:16px;margin-top:28px}
+.cta-check{display:flex;gap:12px;align-items:center}
+.cta-check-icon{width:34px;height:34px;background:rgba(232,130,42,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--amber);font-size:16px}
+.cta-check-text{font-size:15px;color:var(--text2)}
+.cta-check-text strong{color:var(--navy)}
+.cta-form{background:#fff;border-radius:18px;padding:38px;box-shadow:0 8px 40px rgba(11,31,58,.08)}
+.cta-form-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.cta-form-sub{font-size:14px;color:var(--slate);margin-bottom:24px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:13px;font-weight:600;color:var(--text);margin-bottom:5px}
+.form-input,.form-select,.form-textarea{width:100%;padding:11px 13px;border:1.5px solid #DDD8D0;border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:#fff;transition:border-color .18s;outline:none;appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--amber)}
+.form-textarea{min-height:84px;resize:vertical}
+.form-submit{width:100%;padding:13px;background:var(--amber);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .2s;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:8px}
+.form-submit:hover{background:var(--amber2)}
+
+/* ── FOOTER ── */
+#footer{background:#1A2535;padding:64px 0 32px}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.footer-brand{font-size:20px;font-weight:800;color:#fff;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.footer-brand-icon{width:28px;height:28px;background:var(--amber);border-radius:5px;display:flex;align-items:center;justify-content:center}
+.footer-brand em{color:var(--amber);font-style:normal}
+.footer-desc{font-size:13px;color:rgba(255,255,255,.38);line-height:1.75;max-width:240px}
+.footer-heading{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:rgba(255,255,255,.3);margin-bottom:16px}
+.footer-links{list-style:none}
+.footer-links li{margin-bottom:10px}
+.footer-links a{font-size:13.5px;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s}
+.footer-links a:hover{color:var(--amber)}
+.footer-info{font-size:13px;color:rgba(255,255,255,.38);line-height:1.95}
+.footer-info strong{color:rgba(255,255,255,.6);font-weight:600}
+.footer-divider{border:none;border-top:1px solid rgba(255,255,255,.06);margin-bottom:22px}
+.footer-bottom{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.26)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .hero-inner{grid-template-columns:1fr}
+  .hero-card{display:none}
+  .services-grid{grid-template-columns:1fr 1fr}
+  .svc-card.featured{grid-row:auto}
+  .tech-layout{grid-template-columns:1fr;gap:40px}
+  .testi-grid{grid-template-columns:1fr 1fr}
+  .footer-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  .services-grid,.projects-grid,.testi-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .cta-layout{grid-template-columns:1fr}
+  .projects-hd{flex-direction:column;align-items:flex-start;gap:20px}
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;gap:8px;text-align:center}
+  .form-row{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .nav-mobile-btn{display:block}
+}
+
+/* ══════════════════════════════════════════════════════════
+   건설공사 플랫폼 — 덧붙인 규칙
+   (위쪽 규칙은 index.html과 같다. 기준의 인라인 그리드는 아래 클래스로 옮겨
+    768px 이하에서 1열로 접힌다.)
+   ══════════════════════════════════════════════════════════ */
+body{word-break:keep-all;overflow-wrap:anywhere}
+#hero{background:#071627}   /* 영상이 늦게 뜰 때 흰 바탕 위 흰 글씨가 되지 않도록 */
+
+/* 내비 — 현재 페이지 표시 · 모바일 메뉴 */
+.nav-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.nav-page{display:inline-flex;align-items:center;padding:5px 12px;border-radius:100px;background:rgba(232,130,42,.1);border:1px solid rgba(232,130,42,.28);color:#C2620F;font-size:12.5px;font-weight:800;white-space:nowrap}
+.nav-dropdown-menu a.is-current{color:var(--amber);font-weight:700;background:rgba(232,130,42,.07)}
+.nav-cur{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:100px;background:var(--amber);color:#fff;font-size:10px;font-weight:800;vertical-align:1px}
+.nav-soon{margin-left:6px;font-size:10px;font-weight:600;color:var(--slate)}
+.nav-mobile-btn{color:var(--navy)}
+.nav-mobile-btn .iconify{font-size:28px;display:block}
+.loader-sub{margin:-26px 0 30px;font-size:12px;font-weight:700;color:rgba(255,255,255,.45);letter-spacing:3px}
+
+/* 히어로 단계 — 좌 요약 / 우 카드 대시보드 (기준: 인라인 1fr 1.6fr) */
+.ph-layout{display:grid;grid-template-columns:1fr 1.6fr;gap:40px;align-items:center;max-width:1100px}
+.ph-left{padding-top:60px}
+.ph-left .ph-btn{pointer-events:auto}
+.ph-summary{font-size:19px;line-height:1.85;font-weight:700;margin-bottom:24px;color:#ffffff;text-shadow:0 0 4px rgba(0,0,0,.9),0 1px 2px rgba(0,0,0,.9),0 2px 18px rgba(0,0,0,.7)}
+.ph-right{min-width:0}
+.ph-title{font-size:18px;font-weight:900;color:#E8722A;letter-spacing:.4px;margin-bottom:10px;display:inline-flex;align-items:center;gap:8px;background:rgba(255,245,230,.78);backdrop-filter:blur(10px);padding:7px 18px;border-radius:20px;border:1px solid rgba(232,114,42,.25)}
+.ph-title .iconify{font-size:22px}
+.ph-grid>.ph-card{min-width:0}
+.ph-val.md{font-size:clamp(22px,2.3vw,32px);letter-spacing:-1px}
+.ph-val.md .unit{font-size:62%;letter-spacing:-.3px;margin-left:3px}
+.ph-sub b{color:#0D2B4E;font-weight:800}
+.ph-up{color:#16a34a;font-weight:700}.ph-dn{color:#dc2626;font-weight:700}
+.ph-dot.bad{background:#dc2626;box-shadow:0 0 8px #dc2626}
+.ph-dot.info{background:#2563EB;box-shadow:0 0 8px #2563EB}
+.ph-dot.blink{animation:dotBlink 1.4s ease-in-out infinite}
+@keyframes dotBlink{0%,100%{opacity:1}50%{opacity:.3}}
+.ph-inline{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.ph-tag{display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:100px;line-height:1.45;white-space:nowrap}
+.ph-tag.ok{background:rgba(22,163,74,.14);color:#15803d}
+.ph-tag.warn{background:rgba(202,138,4,.18);color:#a16207}
+.ph-tag.stop{background:rgba(220,38,38,.14);color:#b91c1c}
+.ph-tag.off{background:rgba(100,116,139,.16);color:#475569}
+.ph-tag.info{background:rgba(37,99,235,.12);color:#1d4ed8}
+.ph-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.ph-legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#1E3A5F;font-weight:600}
+.ph-legend i{display:inline-block;width:16px;height:0;border-top:3px solid}
+.ph-legend i.sq{width:10px;height:10px;border:1.5px solid;border-radius:2.5px}
+.ph-chart{width:100%;height:auto;display:block;margin-top:2px;overflow:visible}
+.ph-chart .ax{font-size:11px;fill:#5B7088;font-weight:600}
+.ph-chart .lb{font-size:12.5px;font-weight:800}
+/* A: 기상·작업 판정 */
+.ph-wx{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#0D2B4E}
+.ph-wx-ico{font-size:28px;line-height:1}
+.ph-judge{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ph-judge-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#0D2B4E}
+.ph-judge-row em{font-style:normal;font-size:11.5px;font-weight:600;color:#3A6080}
+.ph-judge-row b{margin-left:auto;font-size:13px;font-weight:800;color:#15803d}
+.ph-day{min-width:0}
+.ph-day.today{border:1px solid rgba(36,103,168,.35);background:rgba(36,103,168,.08)}
+.ph-day.today .ph-day-nm,.ph-day.today .ph-day-hi{color:#1A5FA0}
+.ph-crit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph-crit-item{padding:10px 12px;background:rgba(0,0,0,.04);border-radius:9px;font-size:11.5px;line-height:1.5;color:#2C4260;font-weight:600}
+.ph-crit-item strong{display:block;font-size:12.5px;color:#0D2B4E;margin-bottom:2px}
+.ph-crit-item .st{display:block;margin-top:5px;font-weight:800;color:#64748b}
+.ph-crit-item.on{background:rgba(220,38,38,.07);box-shadow:inset 0 0 0 1px rgba(220,38,38,.22)}
+.ph-crit-item.on .st{color:#b91c1c}
+/* B: 계획 대비 */
+.ph-cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 10px}
+.ph-cmp>div{padding:10px 6px;background:rgba(0,0,0,.04);border-radius:8px;text-align:center;min-width:0}
+.ph-mini-l{font-size:11px;font-weight:700;color:#2D5A8E;margin-bottom:2px}
+.ph-mini-v{font-size:clamp(16px,1.45vw,20px);font-weight:900;color:#0D2B4E;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph-mini-v.dn{color:#dc2626}
+/* C: 월별 기성 막대 */
+.ph-bars{display:flex;align-items:flex-end;gap:8px;height:88px}
+.ph-bars>div{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0}
+.ph-bars .v{font-size:10px;font-weight:700;color:#3D5A7A}
+.ph-bars .b{width:100%;background:var(--amber);opacity:.55;border-radius:4px 4px 0 0}
+.ph-bars .m{font-size:10.5px;color:#3D5A7A;font-weight:600}
+.ph-bars .cur .v,.ph-bars .cur .m{color:var(--amber);font-weight:800}
+.ph-bars .cur .b{opacity:1;box-shadow:0 0 10px rgba(232,130,42,.4)}
+/* D: 안전 */
+.ph-sites{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+.ph-sites>div{text-align:center;padding:5px 0;border-radius:7px;background:rgba(22,163,74,.1);font-size:10px;font-weight:700;color:#166534;line-height:1.3}
+.ph-sites b{display:block;font-size:12.5px;font-weight:900}
+.ph-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.ph-chips span{font-size:11px;font-weight:700;color:#7A3A0A;background:rgba(232,130,42,.13);padding:3px 8px;border-radius:100px}
+.ph-hbar{display:grid;grid-template-columns:76px 1fr 24px;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#0D2B4E;margin-top:8px}
+.ph-hbar .ph-bar-wrap{margin-top:0}
+.ph-hbar b{text-align:right;font-variant-numeric:tabular-nums}
+/* E·G: 목록 */
+.ph-list .ph-proj{padding:8px 0;gap:10px}
+.ph-proj-nm small{display:block;font-size:11.5px;font-weight:500;color:#3A6080;margin-top:1px}
+.ph-no{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #DC2626;color:#DC2626;font-size:10.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1}
+/* F: 자재 */
+.ph-mat{margin-top:12px}
+.ph-mat-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:#0D2B4E}
+.ph-mat-hd b{font-size:12px;font-weight:800;color:#2C4260;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ph-mat-hd b em{font-style:normal;color:#C2620F;margin-left:7px}
+.ph-mat-note{font-size:11px;font-weight:500;color:#3A6080;margin-top:1px}
+.ph-mat .ph-bar-wrap{margin-top:6px}
+.ph-box{margin-top:10px;padding:11px 13px;background:rgba(0,0,0,.04);border-radius:10px}
+.ph-box-t{font-size:13px;font-weight:700;color:#0D2B4E}
+.ph-box-s{font-size:11px;color:#3D5A7A;margin-top:2px;font-weight:500}
+/* G: 지도 */
+.ph-map{width:100%;display:block}
+.ph-map text{font-family:inherit}
+.ph-map-card{padding:0;overflow:hidden;margin-bottom:12px}
+.ph-map-hd{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 14px;padding:12px 18px 9px}
+.ph-map-hd .ph-lbl{margin-bottom:0}
+.ph-map-hd .ph-legend{margin-top:0}
+.ph-plist{display:grid;grid-template-columns:repeat(3,1fr);gap:0 20px;padding:10px 20px}
+.ph-plist .ph-proj{padding:6px 0;gap:8px;border-bottom:none;min-width:0}
+.ph-plist .ph-proj-nm,.ph-plist .ph-proj-pct{font-size:13px}
+
+/* SERVICES — 노선 자동설계(featured) · 넓은 카드 */
+.svc-steps{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.svc-step{padding:14px;background:rgba(255,255,255,.62);border-radius:10px;border:1px solid rgba(255,255,255,.8)}
+.svc-step-no{font-size:10px;font-weight:800;color:#8B4A10;letter-spacing:.8px;margin-bottom:4px}
+.svc-step-t{font-size:16px;font-weight:900;color:#0D2B4E;line-height:1.25}
+.svc-step-d{font-size:11.5px;color:#2C4260;margin-top:4px;font-weight:500;line-height:1.5}
+.svc-export{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.svc-export span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#0D2B4E;background:rgba(255,255,255,.55);padding:4px 10px;border-radius:100px}
+.svc-soon{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-size:12px;font-weight:700;color:var(--slate);background:var(--warm2);padding:5px 12px;border-radius:100px}
+.svc-icon .iconify{font-size:22px}
+.svc-wide{grid-column:1/-1;display:flex;align-items:center;gap:32px;padding:28px 36px}
+.svc-wide .svc-icon{width:52px;height:52px;margin-bottom:0}
+.svc-wide .svc-icon .iconify{font-size:26px}
+.svc-wide-body{flex:1;min-width:0}
+.svc-wide-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.svc-wide-meta span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#2D5A8E;background:var(--warm2);padding:4px 10px;border-radius:100px}
+
+/* TECHNOLOGY — 공사 수행 절차 */
+.tech-banner{position:relative;border-radius:20px;overflow:hidden;height:220px;margin-bottom:28px;background:#CFE0EA}
+.tech-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.tech-banner::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.22) 38%,rgba(255,255,255,0) 60%);pointer-events:none}
+.tb-body{position:relative;z-index:1;padding:40px 48px;height:100%;display:flex;flex-direction:column;justify-content:center}
+.tb-eb{font-size:11px;font-weight:700;color:#0D2B4E;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px}
+.tb-title{font-size:28px;font-weight:900;color:#0D2B4E;line-height:1.25;margin-bottom:14px}
+.tb-stats{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.tb-v{font-size:22px;font-weight:900;color:#0D2B4E;line-height:1}
+.tb-v small{font-size:12px;font-weight:600;color:#2D5A8E;margin-left:3px}
+.tb-l{font-size:10px;color:#2D5A8E;margin-top:3px;font-weight:600}
+.tb-sep{width:1px;height:32px;background:rgba(13,43,78,.2)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-bottom:40px}
+.flow-step{position:relative;background:#fff;border:1px solid var(--warm3);border-radius:16px;padding:22px 20px 18px;box-shadow:0 2px 12px rgba(0,0,0,.04);display:flex;flex-direction:column;min-width:0}
+.flow-step:not(:last-child)::after{content:'';position:absolute;top:50%;right:-13px;width:8px;height:8px;border-top:2px solid var(--amber);border-right:2px solid var(--amber);transform:translateY(-50%) rotate(45deg)}
+.flow-step.now{border-color:rgba(232,130,42,.5);box-shadow:0 6px 24px rgba(232,130,42,.14)}
+.flow-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.flow-num{width:34px;height:34px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex-shrink:0}
+.flow-cnt{font-size:11px;font-weight:800;color:#C2620F;background:rgba(232,130,42,.1);padding:3px 9px;border-radius:100px;white-space:nowrap}
+.flow-step.now .flow-cnt{background:var(--amber);color:#fff}
+.flow-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.flow-desc{font-size:12.5px;color:var(--text2);line-height:1.65;flex:1}
+.flow-doc{margin-top:12px;padding-top:10px;border-top:1px solid var(--warm2);font-size:11.5px;color:#2D5A8E;font-weight:700;display:flex;align-items:center;gap:5px}
+.zone-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:40px}
+.zone-card{background:#fff;border-radius:18px;padding:32px;border:1px solid var(--warm3);box-shadow:0 4px 24px rgba(0,0,0,.06);min-width:0}
+.zone-hd{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.zone-ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.zone-ico .iconify{font-size:22px}
+.zone-eb{font-size:11px;font-weight:700;letter-spacing:1px}
+.zone-nm{font-size:18px;font-weight:800;color:#0D2B4E}
+.zone-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.zone-tile{padding:14px;border-radius:10px}
+.zone-tile-l{font-size:10px;font-weight:700;margin-bottom:3px}
+.zone-tile-v{font-size:20px;font-weight:900;color:#0D2B4E}
+.zone-tile-v small{font-size:11px;font-weight:600}
+.zone-strip{padding:14px;border-radius:10px;border-left:3px solid}
+.zone-strip-t{font-size:11px;font-weight:700;margin-bottom:6px}
+.zone-strip-items{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:#0D2B4E;font-weight:600}
+.zone-card.hn .zone-tile{background:#F0F4FA}.zone-card.hn .zone-tile-l{color:#2D5A8E}
+.zone-card.hn .zone-strip{background:#EEF3FB;border-left-color:#2563EB}.zone-card.hn .zone-strip-t{color:#2D5A8E}
+.zone-card.wr .zone-tile{background:#FDF5EE}.zone-card.wr .zone-tile-l{color:#8B4A10}
+.zone-card.wr .zone-strip{background:#FEF3E8;border-left-color:#E8822A}.zone-card.wr .zone-strip-t{color:#8B4A10}
+.zone-link{padding:0 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.zone-link .t{font-size:10px;font-weight:700;color:#E8822A;text-align:center;white-space:nowrap}
+.zone-link .s{font-size:10px;font-weight:600;color:#3A6080;text-align:center;white-space:nowrap}
+.sum4{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--warm3);border-radius:16px;overflow:hidden}
+.sum4>div{background:#fff;padding:28px 24px;text-align:center;min-width:0}
+.sum4-l{font-size:11px;font-weight:700;color:#2D5A8E;letter-spacing:.5px;margin-bottom:8px}
+.sum4-v{font-size:32px;font-weight:900;color:#0D2B4E;line-height:1.15}
+.sum4-v small{font-size:14px;font-weight:600}
+.sum4-s{font-size:11px;color:#4A7FA5;margin-top:4px}
+.sum4.alt{border-radius:14px}
+.sum4.alt>div{background:#F0F4FA;padding:22px 24px}
+.sum4.alt .sum4-l{font-size:10px}
+.sum4.alt .sum4-v{font-size:28px}
+.sum4.alt .sum4-v small{font-size:12px}
+
+/* PROJECTS — 배너 · 공사 카드 */
+.proj-banners{margin-bottom:32px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.pb-main{position:relative;border-radius:18px;overflow:hidden;min-height:200px;background:#0D5A5A}
+.pb-side{display:flex;flex-direction:column;gap:14px}
+.pb-sm{position:relative;border-radius:14px;overflow:hidden;flex:1;min-height:90px}
+.pb-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center}
+.pb-shade{position:absolute;inset:0}
+.pb-main .pb-body{position:relative;z-index:1;padding:32px 36px;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.pb-sm .pb-body{position:relative;z-index:1;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;height:100%}
+.pb-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);padding:5px 12px;border-radius:100px;font-size:11px;font-weight:700;color:#fff;margin-bottom:16px;backdrop-filter:blur(8px)}
+.pb-title{font-size:26px;font-weight:900;color:#fff;line-height:1.3;margin-bottom:8px}
+.pb-sub{font-size:13px;color:rgba(255,255,255,.8);font-weight:500}
+.pb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;flex-wrap:wrap}
+.pb-nums{display:flex;gap:20px}
+.pb-nums>div{text-align:center}
+.pb-nums b{display:block;font-size:22px;font-weight:900;color:#FCD34D;line-height:1}
+.pb-nums span{font-size:10px;color:rgba(255,255,255,.7);margin-top:2px;display:block}
+.pb-cta{padding:10px 20px;background:#FCD34D;border-radius:100px;font-size:13px;font-weight:800;color:#0D2B4E;text-decoration:none;white-space:nowrap}
+.pb-eb{font-size:11px;color:rgba(255,255,255,.8);font-weight:700;margin-bottom:4px;letter-spacing:.5px}
+.pb-t{font-size:17px;font-weight:900;color:#fff;line-height:1.35}
+.pb-t span{font-size:12px;font-weight:600;opacity:.85}
+.pb-ico{font-size:44px;color:rgba(255,255,255,.3);flex-shrink:0}
+.pc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px}
+.pc{background:#fff;border-radius:16px;padding:24px;border:1px solid var(--warm3);box-shadow:0 2px 12px rgba(0,0,0,.04);display:flex;flex-direction:column;min-width:0;transition:box-shadow .22s,transform .22s}
+.pc:hover{box-shadow:0 12px 36px rgba(11,31,58,.1);transform:translateY(-3px)}
+.pc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.zone-tag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px}
+.zone-tag .iconify{font-size:13px}
+.zone-tag.hn{background:rgba(37,99,235,.1);color:#2563EB}
+.zone-tag.wr{background:rgba(232,130,42,.12);color:#C2620F}
+.zone-tag.lk{background:rgba(124,58,237,.1);color:#7C3AED}
+.pc-st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:100px;white-space:nowrap}
+.pc-st.ok{background:rgba(22,163,74,.1);color:#15803d}
+.pc-st.late{background:rgba(220,38,38,.1);color:#DC2626}
+.pc-title{font-size:16px;font-weight:800;color:#0D2B4E;margin-bottom:6px;line-height:1.4}
+.pc-no{color:var(--amber);margin-right:6px;font-variant-numeric:tabular-nums}
+.pc-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#3A6080;font-weight:600;margin-bottom:16px}
+.pc-meta span{display:inline-flex;align-items:center;gap:4px}
+.pc-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto}
+.pc-row span{font-size:11px;color:#2D5A8E;font-weight:700}
+.pc-row b{font-size:20px;font-weight:900;color:#0D2B4E;font-variant-numeric:tabular-nums}
+.pc-bar{margin-top:6px;height:6px;background:#EEF2F7;border-radius:6px;overflow:hidden}
+.pc-bar i{display:block;height:100%;border-radius:6px;background:var(--amber)}
+.pc.late .pc-bar i{background:#DC2626}
+.pc-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#6B7A8D;margin-top:7px;font-weight:600}
+.pc-term{margin-top:12px;padding-top:11px;border-top:1px solid #F1F4F8;font-size:11.5px;color:#3A6080;font-weight:600;display:flex;align-items:center;gap:5px}
+
+/* TESTIMONIALS — 현장 안전·품질 */
+.kpi3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px}
+.kpi{background:#fff;border-radius:18px;padding:32px;text-align:center;border:1px solid var(--warm3);box-shadow:0 4px 20px rgba(0,0,0,.05)}
+.kpi-ico{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.kpi-ico .iconify{font-size:26px}
+.kpi-v{font-size:46px;font-weight:900;color:#0D2B4E;line-height:1;font-variant-numeric:tabular-nums}
+.kpi-v small{font-size:22px;font-weight:800;margin-left:2px}
+.kpi-l{font-size:14px;font-weight:700;margin-top:6px}
+.kpi-s{font-size:12px;color:#3A6080;margin-top:4px}
+.she4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.she{background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--warm3);display:flex;flex-direction:column}
+.she-img{height:130px;position:relative;overflow:hidden}
+.she-img img{width:100%;height:100%;object-fit:cover;display:block}
+.she-img .iconify{position:absolute;bottom:8px;right:12px;font-size:48px}
+.she-body{padding:18px 20px;flex:1;display:flex;flex-direction:column}
+.she-t{font-size:13px;font-weight:800;color:#0D2B4E;margin-bottom:6px}
+.she-d{font-size:11px;color:#3A6080;line-height:1.7;flex:1}
+.she-f{margin-top:12px;padding-top:10px;border-top:1px solid #F3F4F6;font-size:11px;font-weight:700}
+
+/* CTA — 건설 공지 · 10월 공정 일정 */
+.cta-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+.nt{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-bottom:1px solid var(--warm3)}
+.nt:last-child{border-bottom:none}
+.nt-ico{flex-shrink:0;width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.nt-ico .iconify{font-size:18px}
+.nt-body{flex:1;min-width:0}
+.nt-meta{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.nt-tag{padding:2px 8px;font-size:10px;font-weight:700;border-radius:100px}
+.nt-date{font-size:11px;color:#999}
+.nt-title{font-size:14px;font-weight:700;color:#0D2B4E}
+.sc-list{display:flex;flex-direction:column;gap:12px}
+.sc{display:flex;gap:16px;align-items:center;padding:16px 20px;background:#fff;border-radius:12px;border:1px solid var(--warm3)}
+.sc-date{flex-shrink:0;text-align:center;width:44px}
+.sc-d{font-size:20px;font-weight:900;color:#0D2B4E;line-height:1}
+.sc-w{font-size:10px;font-weight:700;color:#2563EB}
+.sc-div{width:1px;height:36px;background:var(--warm3);flex-shrink:0}
+.sc-body{flex:1;min-width:0}
+.sc-t{font-size:13px;font-weight:700;color:#0D2B4E}
+.sc-s{font-size:11px;color:#3A6080;margin-top:2px}
+.sc-tag{padding:3px 10px;font-size:10px;font-weight:700;border-radius:100px;white-space:nowrap;flex-shrink:0}
+.footer-note{margin-top:14px;text-align:center;font-size:11px;color:rgba(255,255,255,.3);letter-spacing:.2px}
+
+/* 덧붙인 반응형 */
+@media(max-width:1024px){
+  .svc-card.featured{grid-column:1/-1}
+  .ph-layout{gap:28px}
+  .flow{gap:14px}
+  .flow-step{padding:18px 14px 16px}
+  .flow-step:not(:last-child)::after{right:-11px}
+  .pc-grid{grid-template-columns:1fr 1fr}
+  .she4{grid-template-columns:1fr 1fr}
+}
+@media(max-width:768px){
+  /* 내비 */
+  .nav-inner{padding:0 16px}
+  .logo-img{height:40px}
+  .nav-page{font-size:11px;padding:4px 9px}
+  .nav-links.open{display:flex;flex-direction:column;align-items:stretch;gap:2px;position:absolute;top:100%;left:0;right:0;background:#fff;padding:10px 20px 18px;border-top:1px solid var(--warm3);box-shadow:0 14px 28px rgba(0,0,0,.12)}
+  .nav-links.open>li>a{font-size:16px;padding:9px 0}
+  .nav-links.open .nav-caret{display:none}
+  .nav-links.open .nav-dropdown .nav-dropdown-menu{position:static;opacity:1;visibility:visible;pointer-events:auto;transform:none;box-shadow:none;border:none;border-radius:0;padding:0 0 4px 12px;min-width:0}
+  .nav-links.open .nav-dropdown-menu a{padding:7px 8px}
+  /* 히어로 — 위에서부터 쌓는다 */
+  .hero-phase{align-items:flex-start;padding-top:80px}
+  .ph-wrap{padding:0 14px}
+  .ph-layout{grid-template-columns:1fr;gap:10px}
+  .ph-left{padding-top:0}
+  .ph-summary{font-size:14px;line-height:1.62;margin-bottom:8px}
+  .ph-btn{padding:6px 14px;font-size:11.5px}
+  .ph-title{font-size:14px;padding:5px 13px;margin-bottom:8px}
+  .ph-title .iconify{font-size:17px}
+  .ph-grid{gap:8px;margin-bottom:8px}
+  .ph-grid.col3,.ph-grid.col4{grid-template-columns:1fr 1fr}
+  .ph-grid.col3>.ph-card:nth-child(3){grid-column:1/-1}
+  .ph-grid.stack-sm{grid-template-columns:1fr}
+  .ph-card.ph-map-card{padding:0;margin-bottom:8px}
+  .ph-map-hd{padding:10px 14px 7px}
+  .ph-plist{grid-template-columns:1fr 1fr;gap:0 12px;padding:8px 14px}
+  .ph-plist .ph-proj{padding:5px 0}
+  .ph-plist .ph-proj-nm,.ph-plist .ph-proj-pct{font-size:12px}
+  .ph-chips{margin-top:6px;gap:4px}
+  .ph-chips span{font-size:10px;padding:2px 6px}
+  .ph-card{padding:12px 14px;border-radius:12px}
+  .ph-lbl{font-size:11.5px;margin-bottom:4px}
+  .ph-val{font-size:28px}
+  .ph-val.md{font-size:22px}
+  .ph-sub{font-size:11.5px;margin-top:4px}
+  .ph-hide-sm{display:none !important}
+  .ph-wx{margin-top:6px}
+  .ph-judge{gap:6px;margin-top:4px}
+  .ph-judge-row{font-size:13px}
+  .ph-weekly{gap:3px}
+  .ph-day{padding:6px 1px;gap:2px}
+  .ph-day-ico{font-size:17px}
+  .ph-day-hi{font-size:12px}
+  .ph-day-lo{font-size:10.5px}
+  .ph-today-lbl{display:none}
+  .ph-tag{font-size:9.5px;padding:1px 5px}
+  .ph-chart .ax{font-size:17px}
+  .ph-chart .lb{font-size:19px}
+  .ph-bars{height:72px;gap:5px}
+  .ph-hbar{grid-template-columns:62px 1fr 22px;font-size:11px;gap:6px;margin-top:6px}
+  .ph-list .ph-proj{padding:6px 0}
+  .ph-proj-nm{font-size:13px}
+  .ph-proj-nm small{font-size:10.5px}
+  .ph-mat{margin-top:8px}
+  .ph-mat-hd{font-size:12px}
+  #scroll-hint{bottom:16px}
+  /* 섹션 */
+  .section{padding:64px 0}
+  #cta{padding:64px 0}
+  .section-inner{padding:0 20px}
+  #stats{padding:36px 0}
+  .stat-item{padding:22px 8px}
+  .stat-item:nth-child(2n){border-right:none}
+  .stat-item:nth-child(-n+2){border-bottom:1px solid rgba(0,0,0,.07)}
+  .stat-num{font-size:38px}
+  .stat-sfx{font-size:20px}
+  .services-grid{margin-top:32px;gap:14px}
+  .svc-card{padding:24px}
+  .svc-card.featured{padding:26px}
+  .svc-wide{flex-direction:column;align-items:flex-start;gap:14px;padding:24px}
+  .tech-banner{height:auto;min-height:220px}
+  .tech-banner::after{background:linear-gradient(180deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.3) 100%)}
+  .tb-body{padding:28px 22px}
+  .tb-title{font-size:21px}
+  .tb-stats{gap:14px}
+  .flow{grid-template-columns:1fr;gap:16px}
+  .flow-step:not(:last-child)::after{top:auto;bottom:-12px;right:auto;left:50%;transform:translateX(-50%) rotate(135deg)}
+  .zone-grid{grid-template-columns:1fr}
+  .zone-card{padding:22px}
+  .zone-link{padding:10px 0}
+  .zone-tile-v{font-size:18px}
+  .sum4{grid-template-columns:1fr 1fr}
+  .sum4>div,.sum4.alt>div{padding:18px 10px}
+  .sum4-v,.sum4.alt .sum4-v{font-size:24px}
+  .projects-hd{margin-bottom:28px}
+  .proj-banners{grid-template-columns:1fr}
+  .pb-main .pb-body{padding:26px 22px}
+  .pb-title{font-size:22px}
+  .pc-grid{grid-template-columns:1fr}
+  .kpi3{grid-template-columns:1fr;gap:14px}
+  .kpi{padding:24px}
+  .cta-grid{grid-template-columns:1fr;gap:40px}
+  .sc{padding:14px;gap:12px}
+}
+/* 낮은 화면(1366×768 노트북 등) — 히어로 카드가 내비 밑으로 들어가지 않게 */
+@media(min-width:769px) and (max-height:820px){
+  .ph-hide-short{display:none !important}
+  .ph-summary{font-size:17px;line-height:1.75}
+  .ph-left{padding-top:40px}
+}
+@media(max-width:560px){
+  .she4{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  .nav-page{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <a href="index.html" class="logo" title="나래ES 포털로 이동">
+        <img src="cover-images/logo.png" alt="나래에너지서비스" class="logo-img">
+      </a>
+      <span class="nav-page">건설공사 플랫폼</span>
+    </div>
+    <ul class="nav-links">
+      <li class="nav-dropdown">
+        <a href="#" onclick="return false">Contents <span class="nav-caret">▾</span></a>
+        <ul class="nav-dropdown-menu">
+          <li><a href="construction.html" class="is-current" aria-current="page">건설관리<span class="nav-cur">현재</span></a></li>
+          <li><a href="#" onclick="return false">배관망관리<span class="nav-soon">준비 중</span></a></li>
+          <li><a href="#" onclick="return false">사업관리<span class="nav-soon">준비 중</span></a></li>
+        </ul>
+      </li>
+      <li><a href="index.html">나래ES 포털</a></li>
+      <li><a href="https://heatpipe-gis-map.web.app/gis-board.html" target="_blank" rel="noopener">노선설계</a></li>
+      <li><a href="https://naraees.web.app/heat-pipe-risk-assessment" target="_blank" rel="noopener">위험도 평가</a></li>
+    </ul>
+    <button class="nav-mobile-btn" type="button" onclick="toggleMobileNav()" aria-label="메뉴 열기" aria-expanded="false">
+      <span class="iconify" data-icon="mdi:menu"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO (scroll-scrub animation) -->
+<div id="hero-wrapper">
+<section id="hero">
+  <!-- 배경 영상 -->
+  <video id="hero-video" muted playsinline preload="auto">
+    <source src="그라운드뷰2.mp4" type="video/mp4">
+  </video>
+  <div class="hero-overlay"></div>
+
+  <!-- Preloader -->
+  <div id="hero-loader">
+    <div class="loader-logo">나래에너지<em>서비스</em></div>
+    <div class="loader-sub">건설공사 플랫폼</div>
+    <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-pct" id="loader-pct">0%</div>
+  </div>
+
+  <!-- Phase A: 현장 기상 · 작업 가능 여부 -->
+  <div id="hero-phase-a" class="hero-phase" style="opacity:1;pointer-events:auto">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">10월 5일(월) 개천절 대체공휴일과 9일(금) 한글날은 현장 휴무입니다. 7일(수)은 강수 18mm 예보로 굴착·용접을 중지하고, 8일(목)은 굴착면 점검 후 작업을 재개합니다.</p>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:weather-partly-cloudy"></span> 현장 기상 · 작업 판정</div>
+        <div class="ph-grid col2 stack-sm">
+          <div class="ph-card">
+            <div class="ph-lbl">현재 기온 (하남 현장)</div>
+            <div class="ph-val">21<span class="unit">°C</span></div>
+            <div class="ph-sub">위례 현장 20°C · 바람 2~3m/s · 강수 0mm</div>
+            <div class="ph-wx"><span class="ph-wx-ico">☀️</span><span>맑음 · 습도 52%</span></div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">내일 작업 판정 (10.6 화)</div>
+            <div class="ph-judge">
+              <div class="ph-judge-row"><span class="ph-dot"></span><span>굴착</span><b>가능</b></div>
+              <div class="ph-judge-row"><span class="ph-dot"></span><span>용접</span><em>방풍막 설치</em><b>가능</b></div>
+              <div class="ph-judge-row"><span class="ph-dot"></span><span>콘크리트 타설</span><b>가능</b></div>
+            </div>
+            <div class="ph-sub">예보 22°C / 14°C · 강수확률 20%</div>
+          </div>
+        </div>
+        <div class="ph-card" style="padding:16px 20px;margin-bottom:12px">
+          <div class="ph-lbl" style="margin-bottom:10px">주간 예보 · 작업 가능 여부</div>
+          <div class="ph-weekly">
+            <div class="ph-day today"><div class="ph-day-nm"><span class="ph-today-lbl">오늘 </span>5(월)</div><div class="ph-day-ico">☀️</div><div class="ph-day-hi">23°</div><div class="ph-day-lo">13°</div><span class="ph-tag off">휴무</span></div>
+            <div class="ph-day"><div class="ph-day-nm">6(화)</div><div class="ph-day-ico">⛅</div><div class="ph-day-hi">22°</div><div class="ph-day-lo">14°</div><span class="ph-tag ok">가능</span></div>
+            <div class="ph-day"><div class="ph-day-nm">7(수)</div><div class="ph-day-ico">🌧️</div><div class="ph-day-hi">18°</div><div class="ph-day-lo">15°</div><span class="ph-tag stop">중지</span></div>
+            <div class="ph-day"><div class="ph-day-nm">8(목)</div><div class="ph-day-ico">🌥️</div><div class="ph-day-hi">20°</div><div class="ph-day-lo">13°</div><span class="ph-tag warn">주의</span></div>
+            <div class="ph-day"><div class="ph-day-nm">9(금)</div><div class="ph-day-ico">☀️</div><div class="ph-day-hi">21°</div><div class="ph-day-lo">11°</div><span class="ph-tag off">휴무</span></div>
+            <div class="ph-day"><div class="ph-day-nm">10(토)</div><div class="ph-day-ico">☀️</div><div class="ph-day-hi">22°</div><div class="ph-day-lo">12°</div><span class="ph-tag ok">가능</span></div>
+            <div class="ph-day"><div class="ph-day-nm">11(일)</div><div class="ph-day-ico">🌤</div><div class="ph-day-hi">23°</div><div class="ph-day-lo">13°</div><span class="ph-tag off">휴무</span></div>
+          </div>
+        </div>
+        <div class="ph-card ph-hide-sm ph-hide-short" style="padding:14px 18px">
+          <div class="ph-lbl">작업 중지 기준</div>
+          <div class="ph-crit">
+            <div class="ph-crit-item on"><strong>🌧 강우</strong>일 강수 10mm 이상 시 굴착·용접 중지<span class="st">7일(수) 해당</span></div>
+            <div class="ph-crit-item"><strong>🌡 폭염</strong>체감 33°C 이상 휴식 강화, 35°C 이상 14~17시 옥외작업 중지<span class="st">해당 없음</span></div>
+            <div class="ph-crit-item"><strong>❄ 동절기</strong>0°C 이하 용접 예열, 일평균 4°C 이하 한중 콘크리트 관리<span class="st">11월부터 적용</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase B: 공정 현황 -->
+  <div id="hero-phase-b" class="hero-phase" style="opacity:0;pointer-events:none">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">진행 중 공사 6건의 전체 공정률은 56.9%로 계획(59.7%)보다 2.8%p 늦습니다. 감일지구 공급관 신설공사가 지장물 이설로 8%p 지연되었고, 나머지 5건은 계획 대비 ±3%p 안에서 진행 중입니다.</p>
+        <a href="#projects" class="ph-btn">공사별 공정 보기 →</a>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:chart-timeline-variant"></span> 공정 현황</div>
+        <div class="ph-grid col2 stack-sm">
+          <div class="ph-card">
+            <div class="ph-lbl">전체 공정률 (도급액 가중)</div>
+            <div class="ph-val">56<span class="unit">.9%</span></div>
+            <div class="ph-bar-wrap"><div class="ph-bar" style="width:56.9%"></div></div>
+            <div class="ph-sub">진행 중 6건 · 도급액 179.0억 원 기준</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">계획 대비 실적 (10.4 기준)</div>
+            <div class="ph-cmp">
+              <div><div class="ph-mini-l">계획</div><div class="ph-mini-v">59.7%</div></div>
+              <div><div class="ph-mini-l">실적</div><div class="ph-mini-v">56.9%</div></div>
+              <div><div class="ph-mini-l">차이</div><div class="ph-mini-v dn">−2.8%p</div></div>
+            </div>
+            <div class="ph-sub"><span class="ph-inline"><span class="ph-dot"></span>정상 5건</span> · <span class="ph-inline"><span class="ph-dot bad"></span>지연 1건 (감일지구 −8%p)</span></div>
+          </div>
+          <div class="ph-card wide">
+            <div class="ph-lbl" style="margin-bottom:4px">누계 공정 S-곡선 · 진행 공사 6건 (2026.03 착수 ~ 2027.06 준공)</div>
+            <svg class="ph-chart" viewBox="0 0 520 150" role="img" aria-label="계획 대비 실적 누계 공정 곡선. 10월 5일 기준 계획 59.7%, 실적 56.9%">
+              <line x1="44" y1="12" x2="508" y2="12" stroke="#dde3ea" stroke-width="1"/>
+              <line x1="44" y1="67" x2="508" y2="67" stroke="#dde3ea" stroke-width="1"/>
+              <line x1="44" y1="122" x2="508" y2="122" stroke="#c3cedb" stroke-width="1"/>
+              <text x="38" y="16" text-anchor="end" class="ax">100%</text>
+              <text x="38" y="71" text-anchor="end" class="ax">50%</text>
+              <text x="38" y="126" text-anchor="end" class="ax">0%</text>
+              <path d="M44,122 L73,119.1 L102,114.1 L131,106.8 L160,97.5 L189,86.8 L218,74.6 L247,61.2 L250.7,59.4 L250.7,122 Z" fill="rgba(232,130,42,.14)"/>
+              <polyline fill="none" stroke="#2D5A8E" stroke-width="2" stroke-dasharray="6,4" stroke-linejoin="round" points="44,122 73,118.7 102,113.2 131,105.5 160,95.6 189,84.6 218,71.4 247,58 276,45 305,35.1 334,27.4 363,21.9 392,17.5 421,14.8 450,13.1 479,12.3 508,12"/>
+              <polyline fill="none" stroke="#E8822A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="44,122 73,119.1 102,114.1 131,106.8 160,97.5 189,86.8 218,74.6 247,61.2 250.7,59.4"/>
+              <line x1="250.7" y1="12" x2="250.7" y2="122" stroke="#0D2B4E" stroke-width="1" stroke-dasharray="2,3" opacity=".55"/>
+              <circle cx="250.7" cy="56.3" r="4" fill="#fff" stroke="#2D5A8E" stroke-width="2"/>
+              <circle cx="250.7" cy="59.4" r="4.5" fill="#E8822A" stroke="#fff" stroke-width="1.5"/>
+              <text x="242" y="48" text-anchor="end" class="lb" fill="#2D5A8E">계획 59.7%</text>
+              <text x="259" y="82" class="lb" fill="#C2620F">실적 56.9%</text>
+              <text x="44" y="143" class="ax">'26.3</text>
+              <text x="160" y="143" text-anchor="middle" class="ax">'26.7</text>
+              <text x="250.7" y="143" text-anchor="middle" class="ax" style="fill:#0D2B4E;font-weight:800">오늘 10.5</text>
+              <text x="392" y="143" text-anchor="middle" class="ax">'27.3</text>
+              <text x="508" y="143" text-anchor="end" class="ax">'27.6 준공</text>
+            </svg>
+            <div class="ph-legend">
+              <span><i style="border-top:2px dashed #2D5A8E"></i>계획</span>
+              <span><i style="border-color:#E8822A"></i>실적</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase C: 공사비 · 기성 -->
+  <div id="hero-phase-c" class="hero-phase" style="opacity:0;pointer-events:none">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">진행 중 공사 6건의 도급액은 179.0억 원이며, 9월분까지 누적 기성은 94.5억 원(집행률 52.8%)입니다. 9월 기성은 22.5억 원으로 전월보다 4.1억 원 늘었습니다.</p>
+        <a href="#technology" class="ph-btn">공사비 요약 보기 →</a>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:cash-multiple"></span> 공사비 · 기성</div>
+        <div class="ph-grid col3">
+          <div class="ph-card">
+            <div class="ph-lbl">도급액 합계</div>
+            <div class="ph-val md">179.0<span class="unit">억원</span></div>
+            <div class="ph-sub">6건 · 협력사 4개사</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">누적 기성</div>
+            <div class="ph-val md">94.5<span class="unit">억원</span></div>
+            <div class="ph-sub">9월분 청구 기준</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">집행률</div>
+            <div class="ph-val md">52.8<span class="unit">%</span></div>
+            <div class="ph-bar-wrap"><div class="ph-bar" style="width:52.8%"></div></div>
+            <div class="ph-sub">잔여 84.5억 원</div>
+          </div>
+          <div class="ph-card wide">
+            <div class="ph-lbl" style="margin-bottom:10px">월별 기성 (억원) · 3~9월 합계 94.5억</div>
+            <div class="ph-bars">
+              <div><div class="v">4.2</div><div class="b" style="height:10px"></div><div class="m">3월</div></div>
+              <div><div class="v">8.5</div><div class="b" style="height:21px"></div><div class="m">4월</div></div>
+              <div><div class="v">11.3</div><div class="b" style="height:28px"></div><div class="m">5월</div></div>
+              <div><div class="v">13.6</div><div class="b" style="height:34px"></div><div class="m">6월</div></div>
+              <div><div class="v">16.0</div><div class="b" style="height:40px"></div><div class="m">7월</div></div>
+              <div><div class="v">18.4</div><div class="b" style="height:46px"></div><div class="m">8월</div></div>
+              <div class="cur"><div class="v">22.5</div><div class="b" style="height:56px"></div><div class="m">9월</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase D: 현장 안전관리 -->
+  <div id="hero-phase-d" class="hero-phase" style="opacity:0;pointer-events:none">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">건설현장 연속 무재해 412일째입니다. 지난주(9.28~10.2) 6개 현장에서 TBM 30회를 빠짐없이 실시하고 작업허가서 42건을 발행했습니다. 하반기 정기 위험성평가는 6개 현장 모두 완료했습니다.</p>
+        <a href="#testimonials" class="ph-btn">안전 관리 보기 →</a>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:hard-hat"></span> 현장 안전관리</div>
+        <div class="ph-grid col2">
+          <div class="ph-card">
+            <div class="ph-lbl">연속 무재해</div>
+            <div class="ph-val">412<span class="unit">일</span></div>
+            <div class="ph-bar-wrap"><div class="ph-bar" style="width:82.4%;background:#16a34a"></div></div>
+            <div class="ph-sub">2025.08.20 개시 · 목표 500일</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">TBM 실시 (지난주)</div>
+            <div class="ph-val">30<span class="unit">회</span></div>
+            <div class="ph-sub">6개 현장 × 5일 · 실시율 <b>100%</b></div>
+            <div class="ph-sites ph-hide-sm">
+              <div>현장1<b>5/5</b></div><div>현장2<b>5/5</b></div><div>현장3<b>5/5</b></div>
+              <div>현장4<b>5/5</b></div><div>현장5<b>5/5</b></div><div>현장6<b>5/5</b></div>
+            </div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">위험성평가</div>
+            <div class="ph-val md">6/6<span class="unit">현장</span></div>
+            <div class="ph-sub">하반기 정기 완료 · 9월 수시 <b>11건</b></div>
+            <div class="ph-chips"><span>굴착면 붕괴</span><span>중장비 협착</span><span>밀폐공간 질식</span><span>용접 화재</span></div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">작업허가서 발행 (지난주)</div>
+            <div class="ph-val md">42<span class="unit">건</span></div>
+            <div class="ph-hbar"><span>굴착</span><div class="ph-bar-wrap"><div class="ph-bar" style="width:77.8%"></div></div><b>14</b></div>
+            <div class="ph-hbar"><span>화기(용접)</span><div class="ph-bar-wrap"><div class="ph-bar" style="width:100%"></div></div><b>18</b></div>
+            <div class="ph-hbar"><span>밀폐공간</span><div class="ph-bar-wrap"><div class="ph-bar" style="width:33.3%"></div></div><b>6</b></div>
+            <div class="ph-hbar"><span>중장비</span><div class="ph-bar-wrap"><div class="ph-bar" style="width:22.2%"></div></div><b>4</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase E: 인허가 · 도로점용 -->
+  <div id="hero-phase-e" class="hero-phase" style="opacity:0;pointer-events:none">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">도로굴착·점용 등 인허가 19건 중 14건을 받았고 5건은 협의·심사 중입니다. 감일지구 도로점용(10.17 만료)과 위례 남측 도로굴착(10.30 만료) 2건은 만료가 임박해 연장 신청이 필요합니다.</p>
+        <a href="#cta" class="ph-btn">인허가 일정 보기 →</a>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:file-certificate-outline"></span> 인허가 · 도로점용</div>
+        <div class="ph-grid col3">
+          <div class="ph-card">
+            <div class="ph-lbl">허가 완료</div>
+            <div class="ph-val md">14<span class="unit">건</span></div>
+            <div class="ph-sub">만료 임박 2건 포함</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">협의·심사 중</div>
+            <div class="ph-val md">5<span class="unit">건</span></div>
+            <div class="ph-sub">신규 3 · 변경 2</div>
+          </div>
+          <div class="ph-card" style="box-shadow:0 4px 24px rgba(0,0,0,.12),inset 0 0 0 1.5px rgba(202,138,4,.45)">
+            <div class="ph-lbl" style="color:#a16207">만료 임박 (30일 이내)</div>
+            <div class="ph-val md" style="color:#a16207">2<span class="unit" style="color:#a16207">건</span></div>
+            <div class="ph-sub">연장 신청 필요</div>
+          </div>
+          <div class="ph-card wide" style="padding:14px 20px">
+            <div class="ph-lbl" style="margin-bottom:2px">주요 인허가 현황</div>
+            <div class="ph-list">
+              <div class="ph-proj"><span class="ph-dot"></span><div class="ph-proj-nm">하남시 도로굴착 허가<small>하남 공급권역 배관 연장 · 2026.12.31까지</small></div><span class="ph-tag ok">유효</span></div>
+              <div class="ph-proj"><span class="ph-dot warn blink"></span><div class="ph-proj-nm">하남시 도로점용 허가<small>감일지구 공급관 · 10.17 만료</small></div><span class="ph-tag warn">D-12</span></div>
+              <div class="ph-proj"><span class="ph-dot warn blink"></span><div class="ph-proj-nm">성남시 도로굴착 허가<small>위례 남측 공급관 · 10.30 만료</small></div><span class="ph-tag warn">D-25</span></div>
+              <div class="ph-proj"><span class="ph-dot info"></span><div class="ph-proj-nm">송파구 도로점용 변경 허가<small>위례 2구역 분기관 · 노선 변경분</small></div><span class="ph-tag info">심사 중</span></div>
+              <div class="ph-proj"><span class="ph-dot info"></span><div class="ph-proj-nm">하천 횡단 점용 허가<small>하남–위례 연계관 · 횡단 구간</small></div><span class="ph-tag info">협의 중</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase F: 품질 · 자재 -->
+  <div id="hero-phase-f" class="hero-phase" style="opacity:0;pointer-events:none">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">용접부 방사선투과검사(RT) 1,286개소 중 1,261개소가 합격해 합격률 98.1%를 유지하고 있습니다. 이중보온관은 계획 20.4km 중 13.4km(66%), 피팅류는 70%가 반입되었습니다.</p>
+        <a href="#testimonials" class="ph-btn">품질 관리 보기 →</a>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:clipboard-check-outline"></span> 품질 · 자재</div>
+        <div class="ph-grid col2 stack-sm">
+          <div class="ph-card">
+            <div class="ph-lbl">용접부 RT 합격률 · 목표 97% 이상</div>
+            <div class="ph-val">98<span class="unit">.1%</span></div>
+            <div class="ph-bar-wrap"><div class="ph-bar" style="width:98.1%;background:#16a34a"></div></div>
+            <div class="ph-sub">촬영 1,286개소 · 합격 1,261 · 불합격 25</div>
+            <div class="ph-box ph-hide-sm">
+              <div class="ph-lbl" style="margin-bottom:4px">불합격 조치</div>
+              <div class="ph-box-t">23개소 재촬영 합격 · 2개소 보수 중</div>
+              <div class="ph-box-s">보수 후 재촬영 · 담당: 품질팀</div>
+            </div>
+            <div class="ph-box ph-hide-sm">
+              <div class="ph-lbl" style="margin-bottom:4px">다음 검사</div>
+              <div class="ph-box-t">하남 공급권역 1구간 수압시험</div>
+              <div class="ph-box-s">2026.10.08(목) · 감독원 입회</div>
+            </div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-lbl">자재 반입 현황 (반입 / 계획)</div>
+            <div class="ph-mat">
+              <div class="ph-mat-hd"><span>이중보온관</span><b>13.4 / 20.4 km<em>66%</em></b></div>
+              <div class="ph-mat-note">DN250~600 · 공급·회수 2열</div>
+              <div class="ph-bar-wrap"><div class="ph-bar" style="width:66%"></div></div>
+            </div>
+            <div class="ph-mat">
+              <div class="ph-mat-hd"><span>피팅류</span><b>412 / 590 개<em>70%</em></b></div>
+              <div class="ph-mat-note">엘보·티·리듀서</div>
+              <div class="ph-bar-wrap"><div class="ph-bar" style="width:70%"></div></div>
+            </div>
+            <div class="ph-mat">
+              <div class="ph-mat-hd"><span>밸브류</span><b>38 / 64 개<em>59%</em></b></div>
+              <div class="ph-mat-note">차단·배수 밸브</div>
+              <div class="ph-bar-wrap"><div class="ph-bar" style="width:59%"></div></div>
+            </div>
+            <div class="ph-mat">
+              <div class="ph-mat-hd"><span>접합 슬리브</span><b>980 / 1,450 조<em>68%</em></b></div>
+              <div class="ph-mat-note">보온관 접합부</div>
+              <div class="ph-bar-wrap"><div class="ph-bar" style="width:68%"></div></div>
+            </div>
+            <div class="ph-sub" style="margin-top:12px">9월 공장 검수 4회 · 부적합 0건</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase G: 공사 위치 지도 -->
+  <div id="hero-phase-g" class="hero-phase" style="opacity:0;pointer-events:none">
+    <div class="ph-wrap ph-layout">
+      <div class="ph-left">
+        <p class="ph-summary">하남 권역 3건, 위례 권역 2건, 하남–위례 연계 1건 등 6건의 공사가 진행 중입니다. 계획 연장 10.2km 중 5.9km 부설을 마쳤으며, 신규 노선은 노선 자동설계에서 바로 검토할 수 있습니다.</p>
+        <a href="https://heatpipe-gis-map.web.app/gis-board.html" target="_blank" rel="noopener" class="ph-btn">노선 자동설계 열기 →</a>
+      </div>
+      <div class="ph-right">
+        <div class="ph-title"><span class="iconify" data-icon="mdi:map-marker-path"></span> 공사 위치</div>
+        <div class="ph-card ph-map-card">
+          <div class="ph-map-hd">
+            <div class="ph-lbl">공사 구간 위치 (번호 = 공사 번호)</div>
+            <div class="ph-legend">
+              <span><i class="sq" style="border-color:#2563EB;background:rgba(37,99,235,.2)"></i>하남</span>
+              <span><i class="sq" style="border-color:#E8722A;background:rgba(232,114,42,.2)"></i>위례</span>
+              <span><i style="border-top:2px solid rgba(26,58,107,.6)"></i>기존 배관</span>
+              <span><i style="border-color:#DC2626;border-top-width:4px"></i>공사 구간</span>
+            </div>
+          </div>
+            <svg class="ph-map" viewBox="16 44 408 206" role="img" aria-label="하남·위례 권역 진행 중 공사 6건 위치도">
+              <defs>
+                <linearGradient id="bgG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#E8EFF8"/>
+                  <stop offset="100%" stop-color="#D8E4F2"/>
+                </linearGradient>
+                <linearGradient id="riverG" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#6AAFD4"/>
+                  <stop offset="100%" stop-color="#5B9EC4"/>
+                </linearGradient>
+                <filter id="chpGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="4" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <marker id="arrM" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                  <path d="M1,1 L7,4 L1,7 Z" fill="#E8722A"/>
+                </marker>
+                <pattern id="dotG" width="18" height="18" patternUnits="userSpaceOnUse">
+                  <circle cx="9" cy="9" r="0.7" fill="#B8C8DC" opacity="0.7"/>
+                </pattern>
+              </defs>
+
+              <!-- 바탕 -->
+              <rect width="440" height="270" fill="url(#bgG)"/>
+              <rect width="440" height="270" fill="url(#dotG)"/>
+              <path d="M0,0 L152,0 L166,82 L170,120 L152,170 L116,232 L0,232 Z" fill="#C8D4E4" opacity="0.8"/>
+              <text x="76" y="94" fill="#8A9AB2" font-size="10" font-weight="600" text-anchor="middle">서울특별시</text>
+              <path d="M152,0 L440,0 L440,108 Q388,102 336,107 Q254,115 170,120 L166,82 Z" fill="#C8D4E4" opacity="0.8"/>
+              <path d="M0,152 Q86,142 170,150 Q258,157 338,145 L338,270 L0,270 Z" fill="#C8D4E4" opacity="0.8"/>
+              <path d="M338,145 Q392,139 440,144 L440,270 L338,270 Z" fill="#C8D4E4" opacity="0.8"/>
+              <text x="400" y="240" fill="#8A9AB2" font-size="9" font-weight="600" text-anchor="middle">성남시</text>
+
+              <!-- 한강 -->
+              <path d="M0,114 Q86,104 170,110 Q260,118 338,105 Q392,100 440,104 L440,148 Q392,143 338,150 Q260,158 170,152 Q86,145 0,154 Z" fill="url(#riverG)" opacity="0.85"/>
+              <text x="334" y="131" fill="white" font-size="9.5" font-weight="700" letter-spacing="5" text-anchor="middle" opacity="0.9">한    강</text>
+
+              <!-- 권역 -->
+              <path d="M164,80 L308,74 L326,110 Q260,118 170,110 Z" fill="#2563EB" opacity="0.15"/>
+              <path d="M164,80 L308,74 L326,110 Q260,118 170,110 Z" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M170,152 L286,146 L302,206 L264,242 L190,244 L164,206 Z" fill="#E8722A" opacity="0.15"/>
+              <path d="M170,152 L286,146 L302,206 L264,242 L190,244 L164,206 Z" fill="none" stroke="#E8722A" stroke-width="2.5" stroke-linejoin="round"/>
+
+              <!-- 기존 열수송관 -->
+              <g fill="none" stroke="#1A3A6B" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="236,93 292,87"/>
+                <polyline points="258,90 270,79"/>
+                <polyline points="224,152 224,194 198,218"/>
+                <polyline points="224,194 280,203"/>
+              </g>
+              <line x1="224" y1="110" x2="224" y2="150" stroke="#E8722A" stroke-width="2.5" stroke-dasharray="5,3" marker-end="url(#arrM)"/>
+
+              <!-- 진행 중 공사 구간 -->
+              <g fill="none" stroke="#DC2626" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="292,87 306,90 314,102"/>
+                <polyline points="258,90 270,79"/>
+                <polyline points="224,168 254,162 272,170"/>
+                <polyline points="212,95 194,100 178,103"/>
+                <polyline points="240,113 240,147"/>
+                <polyline points="238,196 246,226 262,232"/>
+              </g>
+
+              <!-- 열원(CHP) -->
+              <circle cx="224" cy="91" r="16" fill="#2563EB" opacity="0.12" filter="url(#chpGlow)"/>
+              <circle cx="224" cy="91" r="11" fill="#2563EB"/>
+              <circle cx="224" cy="91" r="11" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+              <text x="224" y="95" fill="white" font-size="11" font-weight="900" text-anchor="middle">⚡</text>
+
+              <!-- 공사 번호 -->
+              <g font-size="10" font-weight="900" text-anchor="middle" fill="#DC2626">
+                <circle cx="300" cy="104" r="8.5" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="300" y="107.6">1</text>
+                <circle cx="252" cy="79" r="8.5" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="252" y="82.6">2</text>
+                <circle cx="246" cy="179" r="8.5" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="246" y="182.6">3</text>
+                <circle cx="190" cy="88" r="8.5" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="190" y="91.6">4</text>
+                <circle cx="256" cy="130" r="8.5" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="256" y="133.6">5</text>
+                <circle cx="227" cy="225" r="8.5" fill="#fff" stroke="#DC2626" stroke-width="2"/><text x="227" y="228.6">6</text>
+              </g>
+
+              <!-- 권역 이름표 -->
+              <rect x="150" y="52" width="74" height="20" rx="10" fill="rgba(37,99,235,.12)" stroke="#2563EB" stroke-width="1.2" stroke-opacity="0.5"/>
+              <text x="187" y="66" fill="#1A3A6B" font-size="11" font-weight="800" text-anchor="middle">하남 권역</text>
+              <rect x="300" y="196" width="74" height="20" rx="10" fill="rgba(232,114,42,.12)" stroke="#E8722A" stroke-width="1.2" stroke-opacity="0.5"/>
+              <text x="337" y="210" fill="#7A3A0A" font-size="11" font-weight="800" text-anchor="middle">위례 권역</text>
+            </svg>
+        </div>
+        <div class="ph-card ph-plist">
+          <div class="ph-proj"><span class="ph-no">1</span><div class="ph-proj-nm">하남 공급권역 연장</div><div class="ph-proj-pct">84%</div></div>
+          <div class="ph-proj"><span class="ph-no">2</span><div class="ph-proj-nm">미사 노후관 교체</div><div class="ph-proj-pct">72%</div></div>
+          <div class="ph-proj"><span class="ph-no">3</span><div class="ph-proj-nm">위례 2구역 분기관</div><div class="ph-proj-pct">61%</div></div>
+          <div class="ph-proj"><span class="ph-no">4</span><div class="ph-proj-nm">감일지구 공급관</div><div class="ph-proj-pct">47%</div></div>
+          <div class="ph-proj"><span class="ph-no">5</span><div class="ph-proj-nm">하남–위례 연계관</div><div class="ph-proj-pct">23%</div></div>
+          <div class="ph-proj"><span class="ph-no">6</span><div class="ph-proj-nm">위례 남측 공급관</div><div class="ph-proj-pct">15%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div id="scroll-hint">
+    <span>스크롤</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+</div>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="section-inner">
+    <div class="stats-grid">
+      <div class="stat-item reveal">
+        <div class="stat-num"><span data-count="6">0</span><span class="stat-sfx">건</span></div>
+        <div class="stat-label">진행 중 공사</div>
+        <div class="stat-sub">하남 3 · 위례 2 · 연계 1</div>
+      </div>
+      <div class="stat-item reveal d1">
+        <div class="stat-num"><span data-count="5.9" data-dec="1">0.0</span><span class="stat-sfx">km</span></div>
+        <div class="stat-label">올해 시공 연장</div>
+        <div class="stat-sub">계획 10.2km 중 부설 완료</div>
+      </div>
+      <div class="stat-item reveal d2">
+        <div class="stat-num"><span data-count="56.9" data-dec="1">0.0</span><span class="stat-sfx">%</span></div>
+        <div class="stat-label">평균 공정률</div>
+        <div class="stat-sub">도급액 가중 · 계획 59.7%</div>
+      </div>
+      <div class="stat-item reveal d3">
+        <div class="stat-num"><span data-count="412">0</span><span class="stat-sfx">일</span></div>
+        <div class="stat-label">연속 무재해</div>
+        <div class="stat-sub">2025.08.20 개시 · 건설현장 통합</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES → 건설 업무 도구 -->
+<section id="services" class="section">
+  <div class="section-inner">
+    <span class="section-eyebrow reveal">건설 업무 도구</span>
+    <h2 class="section-h2 reveal d1">노선 설계부터 공정·인허가까지<br>건설 업무를 한 곳에서</h2>
+    <div class="services-grid" style="grid-template-rows:auto auto auto">
+
+      <!-- Featured: 배관 노선 자동설계 -->
+      <div class="svc-card featured reveal">
+        <div class="svc-icon"><span class="iconify" data-icon="mdi:map-marker-path"></span></div>
+        <div class="svc-title">배관 노선 자동설계</div>
+        <div class="svc-desc">수요처 위치를 입력하면 도로망을 따라 최단 노선을 찾고, 구간별 관경을 산정합니다. 설계 결과는 내역서와 피팅류 수량표로 정리되어 엑셀·CAD 파일로 바로 받을 수 있습니다.</div>
+        <div class="svc-steps">
+          <div class="svc-step"><div class="svc-step-no">STEP 1</div><div class="svc-step-t">수요처 입력</div><div class="svc-step-d">지도에서 위치·블록 지정</div></div>
+          <div class="svc-step"><div class="svc-step-no">STEP 2</div><div class="svc-step-t">도로망 최단경로</div><div class="svc-step-d">기존 배관 접속점부터 노선 탐색</div></div>
+          <div class="svc-step"><div class="svc-step-no">STEP 3</div><div class="svc-step-t">관경 산정</div><div class="svc-step-d">구간별 부하로 DN 결정, 대안 비교</div></div>
+          <div class="svc-step"><div class="svc-step-no">STEP 4</div><div class="svc-step-t">내역서·수량표</div><div class="svc-step-d">공사 내역서·피팅류 수량 자동 집계</div></div>
+        </div>
+        <div class="svc-export">
+          <span><span class="iconify" data-icon="mdi:microsoft-excel"></span>엑셀 (.xlsx)</span>
+          <span><span class="iconify" data-icon="mdi:file-cad"></span>CAD (.dxf)</span>
+        </div>
+        <a href="https://heatpipe-gis-map.web.app/gis-board.html" target="_blank" rel="noopener" class="svc-link" style="margin-top:auto;padding-top:20px">
+          노선 자동설계 열기 <span class="iconify" data-icon="mdi:arrow-right" style="font-size:15px"></span>
+        </a>
+      </div>
+
+      <!-- 열수송관 위험도 평가 -->
+      <div class="svc-card reveal d1">
+        <div class="svc-icon"><span class="iconify" data-icon="mdi:alert-decagram-outline"></span></div>
+        <div class="svc-title">열수송관 위험도 평가</div>
+        <div class="svc-desc">배관 구간별 기술성 평가점수로 위험등급을 매겨 지도와 표로 보여줍니다. 공사 구간 인접 배관의 보호 대책과 교체 우선순위 검토에 활용합니다.</div>
+        <a href="https://naraees.web.app/heat-pipe-risk-assessment" target="_blank" rel="noopener" class="svc-link">위험도 평가 열기 <span class="iconify" data-icon="mdi:arrow-right" style="font-size:15px"></span></a>
+      </div>
+
+      <!-- 공사비 산출 -->
+      <div class="svc-card reveal d2">
+        <div class="svc-icon"><span class="iconify" data-icon="mdi:calculator-variant-outline"></span></div>
+        <div class="svc-title">공사비 산출</div>
+        <div class="svc-desc">노선설계 수량을 받아 공종별 공사비를 산출하고, 설계 변경 시 증감 내역을 비교합니다. 월별 기성 청구 자료도 함께 관리합니다.</div>
+        <span class="svc-soon"><span class="iconify" data-icon="mdi:clock-outline"></span>연동 준비 중</span>
+      </div>
+
+      <!-- 공정 관리 -->
+      <div class="svc-card reveal d1">
+        <div class="svc-icon"><span class="iconify" data-icon="mdi:chart-gantt"></span></div>
+        <div class="svc-title">공정 관리</div>
+        <div class="svc-desc">현장별 주간 실적을 받아 계획 대비 공정률을 관리합니다. 계획보다 3%p 이상 늦은 공사는 지연으로 표시하고 원인과 만회 계획을 기록합니다.</div>
+        <a href="#projects" class="svc-link">진행 공사 보기 <span class="iconify" data-icon="mdi:arrow-right" style="font-size:15px"></span></a>
+      </div>
+
+      <!-- 인허가 관리 -->
+      <div class="svc-card reveal d2">
+        <div class="svc-icon"><span class="iconify" data-icon="mdi:file-certificate-outline"></span></div>
+        <div class="svc-title">인허가 관리</div>
+        <div class="svc-desc">도로굴착·점용, 하천점용 등 인허가의 신청·허가·만료 일정을 한 화면에서 관리합니다. 만료 30일 전부터 담당자에게 연장 신청을 알립니다.</div>
+        <span class="svc-soon"><span class="iconify" data-icon="mdi:clock-outline"></span>연동 준비 중</span>
+      </div>
+
+      <!-- 주간 공정회의 · 감독 일정 (full-width bottom) -->
+      <div class="svc-card svc-wide reveal d1">
+        <div class="svc-icon"><span class="iconify" data-icon="mdi:calendar-clock"></span></div>
+        <div class="svc-wide-body">
+          <div class="svc-title" style="margin-bottom:6px">주간 공정회의 · 감독 일정</div>
+          <div class="svc-desc" style="max-width:640px">매주 화요일 오전 10시, 6개 현장이 참여하는 주간 공정회의를 진행합니다. 감독원 현장 점검·검측 일정과 회의 자료를 한 곳에서 관리합니다.</div>
+          <div class="svc-wide-meta">
+            <span><span class="iconify" data-icon="mdi:calendar-check-outline"></span>다음 회의 10.6(화) 10:00</span>
+            <span><span class="iconify" data-icon="mdi:account-hard-hat"></span>이번 주 검측 3건</span>
+          </div>
+        </div>
+        <a href="#cta" class="svc-link" style="flex-shrink:0;white-space:nowrap">일정 확인 <span class="iconify" data-icon="mdi:arrow-right" style="font-size:15px"></span></a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY → 공사 수행 절차 -->
+<section id="technology" class="section" style="background:var(--warm2)">
+  <div class="section-inner">
+    <span class="section-eyebrow reveal">공사 수행 절차</span>
+    <h2 class="section-h2 reveal d1">수요 검토에서 준공까지,<br>다섯 단계로 관리합니다</h2>
+    <p class="section-desc reveal d2" style="margin-bottom:32px">열수송관 건설공사는 수요 검토, 노선 설계, 인허가, 시공, 검사·준공 순서로 진행합니다. 단계마다 산출물을 정해 공사 이력을 남깁니다.</p>
+
+    <!-- 와이드 배너 -->
+    <div class="tech-banner reveal d2">
+      <img src="cover-images/banner (2).png" alt="">
+      <div class="tb-body">
+        <div class="tb-eb">Narae Energy Service · Construction</div>
+        <div class="tb-title">하남·위례 열수송관<br>건설공사 통합 관리</div>
+        <div class="tb-stats">
+          <div><div class="tb-v">6<small>건</small></div><div class="tb-l">진행 중 공사</div></div>
+          <div class="tb-sep"></div>
+          <div><div class="tb-v">10.2<small>km</small></div><div class="tb-l">공사 계획 연장</div></div>
+          <div class="tb-sep"></div>
+          <div><div class="tb-v">61.0<small>km</small></div><div class="tb-l">운영 중 열수송관</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 단계 흐름 -->
+    <div class="flow">
+      <div class="flow-step reveal">
+        <div class="flow-top"><div class="flow-num">01</div><span class="flow-cnt">검토 중 3건</span></div>
+        <div class="flow-title">수요 검토</div>
+        <div class="flow-desc">신규 수요처의 열부하와 공급 가능 여부를 검토합니다.</div>
+        <div class="flow-doc"><span class="iconify" data-icon="mdi:file-document-outline"></span>수요 검토서</div>
+      </div>
+      <div class="flow-step reveal d1">
+        <div class="flow-top"><div class="flow-num">02</div><span class="flow-cnt">설계 중 2건</span></div>
+        <div class="flow-title">노선 설계</div>
+        <div class="flow-desc">노선 자동설계로 경로·관경을 정하고 대안을 비교합니다.</div>
+        <div class="flow-doc"><span class="iconify" data-icon="mdi:file-document-outline"></span>설계도·내역서</div>
+      </div>
+      <div class="flow-step reveal d2">
+        <div class="flow-top"><div class="flow-num">03</div><span class="flow-cnt">협의 중 5건</span></div>
+        <div class="flow-title">인허가</div>
+        <div class="flow-desc">도로굴착·점용, 하천점용 허가를 받고 교통 대책을 협의합니다.</div>
+        <div class="flow-doc"><span class="iconify" data-icon="mdi:file-document-outline"></span>허가증·협의서</div>
+      </div>
+      <div class="flow-step now reveal d3">
+        <div class="flow-top"><div class="flow-num">04</div><span class="flow-cnt">시공 중 6건</span></div>
+        <div class="flow-title">시공</div>
+        <div class="flow-desc">굴착, 배관 부설·용접, 되메우기, 포장 복구 순으로 시공합니다.</div>
+        <div class="flow-doc"><span class="iconify" data-icon="mdi:file-document-outline"></span>작업일보·검측서</div>
+      </div>
+      <div class="flow-step reveal d4">
+        <div class="flow-top"><div class="flow-num">05</div><span class="flow-cnt">연내 준공 2건</span></div>
+        <div class="flow-title">검사·준공</div>
+        <div class="flow-desc">RT·수압시험과 준공 검사를 거쳐 운영 부서에 인계합니다.</div>
+        <div class="flow-doc"><span class="iconify" data-icon="mdi:file-document-outline"></span>준공도서</div>
+      </div>
+    </div>
+
+    <!-- 하남 · 연계관 · 위례 -->
+    <div class="zone-grid">
+      <div class="zone-card hn reveal">
+        <div class="zone-hd">
+          <div class="zone-ico" style="background:rgba(37,99,235,.1)"><span class="iconify" data-icon="mdi:factory" style="color:#2563EB"></span></div>
+          <div>
+            <div class="zone-eb" style="color:#2563EB">하남 권역 · 운영 배관 42.3 km</div>
+            <div class="zone-nm">하남 권역 공사</div>
+          </div>
+        </div>
+        <div class="zone-tiles">
+          <div class="zone-tile"><div class="zone-tile-l">진행 공사</div><div class="zone-tile-v">3<small> 건</small></div></div>
+          <div class="zone-tile"><div class="zone-tile-l">공사 연장</div><div class="zone-tile-v">6.3<small> km</small></div></div>
+          <div class="zone-tile"><div class="zone-tile-l">공정률 (도급액 가중)</div><div class="zone-tile-v">71.7<small> %</small></div></div>
+          <div class="zone-tile"><div class="zone-tile-l">도급액</div><div class="zone-tile-v">107.0<small> 억원</small></div></div>
+        </div>
+        <div class="zone-strip">
+          <div class="zone-strip-t">진행 공사</div>
+          <div class="zone-strip-items"><span>공급권역 연장 <b>84%</b></span><span>미사 노후관 교체 <b>72%</b></span><span>감일지구 공급관 <b>47%</b></span></div>
+        </div>
+      </div>
+
+      <div class="zone-link">
+        <div class="t">연계관 보강</div>
+        <svg width="56" height="120" viewBox="0 0 56 120" aria-hidden="true">
+          <defs>
+            <marker id="arr2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#E8822A"/>
+            </marker>
+          </defs>
+          <line x1="28" y1="0" x2="28" y2="100" stroke="#E8822A" stroke-width="3" stroke-dasharray="6,4" marker-end="url(#arr2)"/>
+          <rect x="4" y="44" width="48" height="22" rx="6" fill="#fff" stroke="#E8822A" stroke-width="1.5"/>
+          <text x="28" y="53" fill="#E8822A" font-size="9" font-weight="800" text-anchor="middle">1.8</text>
+          <text x="28" y="62" fill="#E8822A" font-size="8" font-weight="600" text-anchor="middle">km</text>
+        </svg>
+        <div class="s">DN500 · 23%</div>
+      </div>
+
+      <div class="zone-card wr reveal d1">
+        <div class="zone-hd">
+          <div class="zone-ico" style="background:rgba(232,130,42,.1)"><span class="iconify" data-icon="mdi:city-variant" style="color:#E8822A"></span></div>
+          <div>
+            <div class="zone-eb" style="color:#E8822A">위례 권역 · 운영 배관 18.7 km</div>
+            <div class="zone-nm">위례 권역 공사</div>
+          </div>
+        </div>
+        <div class="zone-tiles">
+          <div class="zone-tile"><div class="zone-tile-l">진행 공사</div><div class="zone-tile-v">2<small> 건</small></div></div>
+          <div class="zone-tile"><div class="zone-tile-l">공사 연장</div><div class="zone-tile-v">2.1<small> km</small></div></div>
+          <div class="zone-tile"><div class="zone-tile-l">공정률 (도급액 가중)</div><div class="zone-tile-v">48.6<small> %</small></div></div>
+          <div class="zone-tile"><div class="zone-tile-l">도급액</div><div class="zone-tile-v">33.5<small> 억원</small></div></div>
+        </div>
+        <div class="zone-strip">
+          <div class="zone-strip-t">진행 공사</div>
+          <div class="zone-strip-items"><span>2구역 분기관 <b>61%</b></span><span>남측 공급관 <b>15%</b></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 4칸 요약 -->
+    <div class="sum4 reveal d2">
+      <div><div class="sum4-l">공사 계획 연장</div><div class="sum4-v">10.2<small> km</small></div><div class="sum4-s">하남 6.3 · 위례 2.1 · 연계 1.8</div></div>
+      <div><div class="sum4-l">도급액 합계</div><div class="sum4-v">179.0<small> 억원</small></div><div class="sum4-s">진행 중 6건</div></div>
+      <div><div class="sum4-l">누적 기성</div><div class="sum4-v">94.5<small> 억원</small></div><div class="sum4-s">9월분까지 · 집행률 52.8%</div></div>
+      <div><div class="sum4-l">전체 공정률</div><div class="sum4-v">56.9<small> %</small></div><div class="sum4-s">계획 59.7% · −2.8%p</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS → 진행 중 공사 -->
+<section id="projects" class="section">
+  <div class="section-inner">
+    <div class="projects-hd">
+      <div>
+        <span class="section-eyebrow reveal">공사 현황</span>
+        <h2 class="section-h2 reveal d1" style="margin-bottom:0">진행 중 공사</h2>
+      </div>
+      <div class="reveal" style="display:flex;gap:8px;align-items:center;flex-shrink:0">
+        <div style="padding:8px 18px;background:var(--warm2);border-radius:100px;font-size:13px;font-weight:700;color:#0D2B4E;border:1px solid var(--warm3)">2026.10.05 기준 · 6건</div>
+      </div>
+    </div>
+
+    <!-- 배너 -->
+    <div class="proj-banners reveal">
+      <div class="pb-main">
+        <img class="pb-img" src="cover-images/1.png" alt="">
+        <div class="pb-shade" style="background:linear-gradient(100deg,rgba(0,90,90,.62) 0%,rgba(0,90,90,.3) 55%,rgba(0,90,90,0) 78%)"></div>
+        <div class="pb-body">
+          <div>
+            <div class="pb-chip"><span class="iconify" data-icon="mdi:snowflake" style="font-size:13px;color:#FCD34D"></span>동절기 대비 집중 교육</div>
+            <div class="pb-title">동절기 시공 기준 교육<br>신청 접수 중</div>
+            <div class="pb-sub">교육 26.10.19(월) ~ 10.21(수) · 협력사 현장대리인 대상</div>
+          </div>
+          <div class="pb-foot">
+            <div class="pb-nums">
+              <div><b>3</b><span>개 과정</span></div>
+              <div><b>6</b><span>개 현장 대상</span></div>
+            </div>
+            <a href="#cta" class="pb-cta">교육 일정 보기 &rsaquo;</a>
+          </div>
+        </div>
+      </div>
+      <div class="pb-side">
+        <div class="pb-sm" style="background:#B91C1C">
+          <img class="pb-img" src="cover-images/2.png" alt="">
+          <div class="pb-shade" style="background:linear-gradient(100deg,rgba(180,30,30,.62) 0%,rgba(180,30,30,.25) 55%,rgba(180,30,30,0) 78%)"></div>
+          <div class="pb-body">
+            <div>
+              <div class="pb-eb">안전 필수</div>
+              <div class="pb-t">굴착 전 지하 매설물 확인<br><span>가스·통신·상수도 관로 탐사 후 착공</span></div>
+            </div>
+            <span class="iconify pb-ico" data-icon="mdi:shield-check"></span>
+          </div>
+        </div>
+        <div class="pb-sm" style="background:#5B3A8E">
+          <img class="pb-img" src="cover-images/3.png" alt="">
+          <div class="pb-shade" style="background:linear-gradient(100deg,rgba(80,40,130,.62) 0%,rgba(80,40,130,.25) 55%,rgba(80,40,130,0) 78%)"></div>
+          <div class="pb-body">
+            <div>
+              <div class="pb-eb">준공 검사 준비</div>
+              <div class="pb-t">미사 노후 열배관 교체공사<br><span>11월 준공 예정 · 준공도서 사전 검토</span></div>
+            </div>
+            <span class="iconify pb-ico" data-icon="mdi:certificate"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 공사 카드 3×2 -->
+    <div class="pc-grid">
+      <div class="pc reveal">
+        <div class="pc-hd"><span class="zone-tag hn"><span class="iconify" data-icon="mdi:map-marker"></span>하남</span><span class="pc-st ok">정상</span></div>
+        <div class="pc-title"><span class="pc-no">01</span>하남 공급권역 배관 연장공사</div>
+        <div class="pc-meta"><span>DN600</span><span>연장 3.2 km</span><span>A건설</span></div>
+        <div class="pc-row"><span>공정률</span><b>84%</b></div>
+        <div class="pc-bar"><i style="width:84%"></i></div>
+        <div class="pc-foot"><span>계획 86%</span><span>부설 2.8 / 3.2 km</span></div>
+        <div class="pc-term"><span class="iconify" data-icon="mdi:calendar-range"></span>공기 2026.03 ~ 2026.12 · 도급 62.0억 원</div>
+      </div>
+      <div class="pc reveal d1">
+        <div class="pc-hd"><span class="zone-tag hn"><span class="iconify" data-icon="mdi:map-marker"></span>하남</span><span class="pc-st ok">정상</span></div>
+        <div class="pc-title"><span class="pc-no">02</span>미사 노후 열배관 교체공사</div>
+        <div class="pc-meta"><span>DN300</span><span>연장 1.0 km</span><span>A건설</span></div>
+        <div class="pc-row"><span>공정률</span><b>72%</b></div>
+        <div class="pc-bar"><i style="width:72%"></i></div>
+        <div class="pc-foot"><span>계획 72%</span><span>부설 0.8 / 1.0 km</span></div>
+        <div class="pc-term"><span class="iconify" data-icon="mdi:calendar-range"></span>공기 2026.04 ~ 2026.11 · 도급 14.0억 원</div>
+      </div>
+      <div class="pc reveal d2">
+        <div class="pc-hd"><span class="zone-tag wr"><span class="iconify" data-icon="mdi:map-marker"></span>위례</span><span class="pc-st ok">정상</span></div>
+        <div class="pc-title"><span class="pc-no">03</span>위례 2구역 분기관 신설공사</div>
+        <div class="pc-meta"><span>DN350</span><span>연장 1.4 km</span><span>B건설</span></div>
+        <div class="pc-row"><span>공정률</span><b>61%</b></div>
+        <div class="pc-bar"><i style="width:61%"></i></div>
+        <div class="pc-foot"><span>계획 63%</span><span>부설 0.9 / 1.4 km</span></div>
+        <div class="pc-term"><span class="iconify" data-icon="mdi:calendar-range"></span>공기 2026.05 ~ 2027.01 · 도급 24.5억 원</div>
+      </div>
+      <div class="pc late reveal d1">
+        <div class="pc-hd"><span class="zone-tag hn"><span class="iconify" data-icon="mdi:map-marker"></span>하남</span><span class="pc-st late">지연 −8%p</span></div>
+        <div class="pc-title"><span class="pc-no">04</span>감일지구 공급관 신설공사</div>
+        <div class="pc-meta"><span>DN400</span><span>연장 2.1 km</span><span>C건설</span></div>
+        <div class="pc-row"><span>공정률</span><b>47%</b></div>
+        <div class="pc-bar"><i style="width:47%"></i></div>
+        <div class="pc-foot"><span>계획 55% · 지장물 이설 지연</span><span>부설 1.0 / 2.1 km</span></div>
+        <div class="pc-term"><span class="iconify" data-icon="mdi:calendar-range"></span>공기 2026.06 ~ 2027.03 · 도급 31.0억 원</div>
+      </div>
+      <div class="pc reveal d2">
+        <div class="pc-hd"><span class="zone-tag lk"><span class="iconify" data-icon="mdi:swap-vertical"></span>연계</span><span class="pc-st ok">정상</span></div>
+        <div class="pc-title"><span class="pc-no">05</span>하남–위례 연계관 보강공사</div>
+        <div class="pc-meta"><span>DN500</span><span>연장 1.8 km</span><span>D건설</span></div>
+        <div class="pc-row"><span>공정률</span><b>23%</b></div>
+        <div class="pc-bar"><i style="width:23%"></i></div>
+        <div class="pc-foot"><span>계획 25%</span><span>부설 0.3 / 1.8 km</span></div>
+        <div class="pc-term"><span class="iconify" data-icon="mdi:calendar-range"></span>공기 2026.08 ~ 2027.06 · 도급 38.5억 원</div>
+      </div>
+      <div class="pc reveal d3">
+        <div class="pc-hd"><span class="zone-tag wr"><span class="iconify" data-icon="mdi:map-marker"></span>위례</span><span class="pc-st ok">정상</span></div>
+        <div class="pc-title"><span class="pc-no">06</span>위례 남측 공동주택 공급관 공사</div>
+        <div class="pc-meta"><span>DN250</span><span>연장 0.7 km</span><span>B건설</span></div>
+        <div class="pc-row"><span>공정률</span><b>15%</b></div>
+        <div class="pc-bar"><i style="width:15%"></i></div>
+        <div class="pc-foot"><span>계획 15%</span><span>부설 0.1 / 0.7 km</span></div>
+        <div class="pc-term"><span class="iconify" data-icon="mdi:calendar-range"></span>공기 2026.09 ~ 2027.02 · 도급 9.0억 원</div>
+      </div>
+    </div>
+
+    <!-- 공사 요약 -->
+    <div class="sum4 alt reveal d2">
+      <div><div class="sum4-l">연내 준공 예정</div><div class="sum4-v">2<small>건</small></div><div class="sum4-s">미사 11월 · 공급권역 12월</div></div>
+      <div><div class="sum4-l">남은 부설 연장</div><div class="sum4-v">4.3<small>km</small></div><div class="sum4-s">부설 완료 5.9km / 10.2km</div></div>
+      <div><div class="sum4-l">공정 지연</div><div class="sum4-v">1<small>건</small></div><div class="sum4-s">감일지구 −8%p</div></div>
+      <div><div class="sum4-l">시공 협력사</div><div class="sum4-v">4<small>개사</small></div><div class="sum4-s">A·B·C·D건설 (가칭)</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS → 현장 안전·품질 관리 -->
+<section id="testimonials" class="section" style="background:var(--warm2)">
+  <div class="section-inner">
+    <span class="section-eyebrow reveal">안전 · 품질</span>
+    <h2 class="section-h2 reveal d1">현장 안전·품질 관리</h2>
+    <p class="section-desc reveal d2" style="margin-bottom:40px">굴착·용접·밀폐공간 작업이 많은 열수송관 공사 특성에 맞춰, 작업 전 허가와 검사 기준을 현장마다 같게 운영합니다.</p>
+
+    <div class="kpi3">
+      <div class="kpi reveal">
+        <div class="kpi-ico" style="background:rgba(220,38,38,.08)"><span class="iconify" data-icon="mdi:shield-star-outline" style="color:#DC2626"></span></div>
+        <div class="kpi-v">412<small>일</small></div>
+        <div class="kpi-l" style="color:#DC2626">연속 무재해</div>
+        <div class="kpi-s">2025.08.20 ~ 현재 · 건설현장 통합</div>
+      </div>
+      <div class="kpi reveal d1">
+        <div class="kpi-ico" style="background:rgba(37,99,235,.08)"><span class="iconify" data-icon="mdi:check-decagram-outline" style="color:#2563EB"></span></div>
+        <div class="kpi-v">98.1<small>%</small></div>
+        <div class="kpi-l" style="color:#2563EB">용접부 RT 합격률</div>
+        <div class="kpi-s">1,286개소 중 1,261개소 합격</div>
+      </div>
+      <div class="kpi reveal d2">
+        <div class="kpi-ico" style="background:rgba(5,150,105,.08)"><span class="iconify" data-icon="mdi:leaf-circle-outline" style="color:#059669"></span></div>
+        <div class="kpi-v">0<small>건</small></div>
+        <div class="kpi-l" style="color:#059669">환경 법규 위반</div>
+        <div class="kpi-s">비산먼지·소음·건설폐기물 전 항목 적합</div>
+      </div>
+    </div>
+
+    <div class="she4">
+      <div class="she reveal">
+        <div class="she-img" style="background:#FEE2E2">
+          <img src="cover-images/she_safety.png" alt="현장 안전 점검" onerror="this.style.display='none'">
+          <span class="iconify" data-icon="mdi:hard-hat" style="color:rgba(220,38,38,.25)"></span>
+        </div>
+        <div class="she-body">
+          <div class="she-t">현장 안전 점검</div>
+          <div class="she-d">현장별 주 1회 정기 점검과 매일 순찰을 실시합니다. 흙막이, 굴착면, 중장비 동선의 위험요인은 당일 개선합니다.</div>
+          <div class="she-f" style="color:#DC2626">9월 정기 점검 22회</div>
+        </div>
+      </div>
+      <div class="she reveal d1">
+        <div class="she-img" style="background:#FEF3C7">
+          <img src="cover-images/she_training.png" alt="굴착·밀폐공간 작업 허가" onerror="this.style.display='none'">
+          <span class="iconify" data-icon="mdi:fire-extinguisher" style="color:rgba(217,119,6,.25)"></span>
+        </div>
+        <div class="she-body">
+          <div class="she-t">굴착·밀폐공간 작업 허가</div>
+          <div class="she-d">굴착·화기·밀폐공간 작업은 허가서를 발행한 뒤 착수합니다. 밀폐공간은 산소·유해가스 농도를 측정하고 감시인을 배치합니다.</div>
+          <div class="she-f" style="color:#D97706">지난주 허가서 42건 발행</div>
+        </div>
+      </div>
+      <div class="she reveal d2">
+        <div class="she-img" style="background:#D1FAE5">
+          <img src="cover-images/she_health.png" alt="근로자 건강관리" onerror="this.style.display='none'">
+          <span class="iconify" data-icon="mdi:heart-pulse" style="color:rgba(5,150,105,.25)"></span>
+        </div>
+        <div class="she-body">
+          <div class="she-t">근로자 건강관리</div>
+          <div class="she-d">작업 전 TBM에서 건강 상태를 확인하고, 폭염·한파 시 휴식 시간을 보장합니다. 고령·신규 근로자는 따로 관리합니다.</div>
+          <div class="she-f" style="color:#059669">지난주 TBM 30회 · 실시율 100%</div>
+        </div>
+      </div>
+      <div class="she reveal d3">
+        <div class="she-img" style="background:#DBEAFE">
+          <img src="cover-images/she_env.png" alt="비산먼지·소음 관리" onerror="this.style.display='none'">
+          <span class="iconify" data-icon="mdi:air-filter" style="color:rgba(37,99,235,.25)"></span>
+        </div>
+        <div class="she-body">
+          <div class="she-t">비산먼지·소음 관리</div>
+          <div class="she-d">굴착·되메우기 구간에 살수와 방진막을 운영하고 야간 소음 기준을 지킵니다. 주민 민원은 당일 현장에서 조치합니다.</div>
+          <div class="she-f" style="color:#2563EB">환경 법규 위반 0건</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA → 건설 공지사항 & 10월 공정 일정 -->
+<section id="cta" class="section">
+  <div class="section-inner">
+    <div class="cta-grid">
+
+      <!-- 좌: 건설 공지사항 -->
+      <div>
+        <span class="section-eyebrow reveal">건설 공지</span>
+        <h2 class="section-h2 reveal d1" style="margin-bottom:24px">건설 공지사항</h2>
+        <div>
+          <div class="nt reveal">
+            <div class="nt-ico" style="background:#FEE2E2"><span class="iconify" data-icon="mdi:shield-alert-outline" style="color:#DC2626"></span></div>
+            <div class="nt-body">
+              <div class="nt-meta"><span class="nt-tag" style="background:#FEE2E2;color:#DC2626">안전</span><span class="nt-date">2026.10.02</span></div>
+              <div class="nt-title">동절기(11~3월) 현장 안전관리 계획 제출 요청 — 10월 16일(금)까지</div>
+            </div>
+          </div>
+          <div class="nt reveal d1">
+            <div class="nt-ico" style="background:#FEF3C7"><span class="iconify" data-icon="mdi:file-clock-outline" style="color:#D97706"></span></div>
+            <div class="nt-body">
+              <div class="nt-meta"><span class="nt-tag" style="background:#FEF3C7;color:#D97706">인허가</span><span class="nt-date">2026.09.30</span></div>
+              <div class="nt-title">감일지구 도로점용 허가 10월 17일 만료 — 10월 12일(월)까지 연장 신청</div>
+            </div>
+          </div>
+          <div class="nt reveal d2">
+            <div class="nt-ico" style="background:#DBEAFE"><span class="iconify" data-icon="mdi:magnify-scan" style="color:#2563EB"></span></div>
+            <div class="nt-body">
+              <div class="nt-meta"><span class="nt-tag" style="background:#DBEAFE;color:#2563EB">품질</span><span class="nt-date">2026.09.29</span></div>
+              <div class="nt-title">RT 불합격 개소 조치 현황 — 25개소 중 23개소 재촬영 합격, 2개소 보수 중</div>
+            </div>
+          </div>
+          <div class="nt reveal d3">
+            <div class="nt-ico" style="background:#D1FAE5"><span class="iconify" data-icon="mdi:calendar-check-outline" style="color:#059669"></span></div>
+            <div class="nt-body">
+              <div class="nt-meta"><span class="nt-tag" style="background:#D1FAE5;color:#059669">공정</span><span class="nt-date">2026.09.23</span></div>
+              <div class="nt-title">추석 연휴(9.24~9.26) 현장 휴무 및 연휴 전후 안전점검 실시</div>
+            </div>
+          </div>
+          <div class="nt reveal d4">
+            <div class="nt-ico" style="background:#F3F0FF"><span class="iconify" data-icon="mdi:vector-polyline" style="color:#7C3AED"></span></div>
+            <div class="nt-body">
+              <div class="nt-meta"><span class="nt-tag" style="background:#F3F0FF;color:#7C3AED">설계</span><span class="nt-date">2026.09.18</span></div>
+              <div class="nt-title">배관 노선 자동설계 시범 운영 — 신규 공급관 검토 시 우선 활용</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 우: 10월 공정 일정 -->
+      <div>
+        <span class="section-eyebrow reveal d1">이달의 일정</span>
+        <h2 class="section-h2 reveal d2" style="margin-bottom:24px">10월 공정 일정</h2>
+        <div class="sc-list">
+          <div class="sc reveal d1">
+            <div class="sc-date"><div class="sc-d">06</div><div class="sc-w">TUE</div></div>
+            <div class="sc-div"></div>
+            <div class="sc-body"><div class="sc-t">주간 공정회의</div><div class="sc-s">6개 현장 참석 · 오전 10시 / 화상</div></div>
+            <span class="sc-tag" style="background:#D1FAE5;color:#059669">공정</span>
+          </div>
+          <div class="sc reveal d2">
+            <div class="sc-date"><div class="sc-d">08</div><div class="sc-w">THU</div></div>
+            <div class="sc-div"></div>
+            <div class="sc-body"><div class="sc-t">하남 공급권역 수압시험</div><div class="sc-s">1구간 1.2km · 감독원 입회</div></div>
+            <span class="sc-tag" style="background:#DBEAFE;color:#2563EB">품질</span>
+          </div>
+          <div class="sc reveal d3">
+            <div class="sc-date"><div class="sc-d">12</div><div class="sc-w">MON</div></div>
+            <div class="sc-div"></div>
+            <div class="sc-body"><div class="sc-t">감일지구 도로점용 연장 신청</div><div class="sc-s">하남시 제출 · 현 허가 10.17 만료</div></div>
+            <span class="sc-tag" style="background:#FEF3C7;color:#D97706">인허가</span>
+          </div>
+          <div class="sc reveal d4">
+            <div class="sc-date"><div class="sc-d">19</div><div class="sc-w">MON</div></div>
+            <div class="sc-div"></div>
+            <div class="sc-body"><div class="sc-t">동절기 시공 기준 교육</div><div class="sc-s">10.19(월)~10.21(수) · 협력사 현장대리인 대상</div></div>
+            <span class="sc-tag" style="background:#F3F0FF;color:#7C3AED">교육</span>
+          </div>
+          <div class="sc reveal d4">
+            <div class="sc-date"><div class="sc-d">22</div><div class="sc-w">THU</div></div>
+            <div class="sc-div"></div>
+            <div class="sc-body"><div class="sc-t">동절기 대비 합동 안전점검</div><div class="sc-s">전 현장 · 흙막이·결빙 취약부 중점</div></div>
+            <span class="sc-tag" style="background:#FEE2E2;color:#DC2626">안전</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="section-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          나래에너지<em>서비스</em>
+        </div>
+        <p class="footer-desc">하남·위례 지역난방 열수송관의 설계·인허가·시공·준공을 한곳에서 관리하는 건설공사 플랫폼입니다.</p>
+      </div>
+      <div>
+        <div class="footer-heading">건설 업무</div>
+        <ul class="footer-links">
+          <li><a href="#services">배관 노선 자동설계</a></li>
+          <li><a href="#services">열수송관 위험도 평가</a></li>
+          <li><a href="#services">공사비 · 인허가 관리</a></li>
+          <li><a href="#services">주간 공정회의</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">현장 관리</div>
+        <ul class="footer-links">
+          <li><a href="#technology">공사 수행 절차</a></li>
+          <li><a href="#projects">진행 중 공사</a></li>
+          <li><a href="#testimonials">안전·품질 관리</a></li>
+          <li><a href="#cta">공지사항 · 공정 일정</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-heading">연락처</div>
+        <div class="footer-info">
+          <strong>나래에너지서비스 주식회사</strong><br>
+          추후 추가 예정<br><br>
+          <strong>대표전화</strong> 추후 추가<br>
+          <strong>이메일</strong> 추후 추가<br>
+          <strong>긴급 연락</strong> 추후 추가
+        </div>
+      </div>
+    </div>
+    <hr class="footer-divider">
+    <div class="footer-bottom">
+      <span>© 2026 나래에너지서비스 주식회사. All rights reserved.</span>
+      <span>내부 포털 · 건설공사 플랫폼</span>
+    </div>
+    <div class="footer-note">화면 구성 예시 · 수치는 실데이터 연동 전 임시값</div>
+  </div>
+</footer>
+
+<script>
+// ── NAV ──
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, {passive:true});
+
+// ── SCROLL REVEAL (sections below hero) ──
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold: 0.1});
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// ── COUNTER ── (data-dec = 소수 자릿수)
+function animCount(el, target) {
+  const dur = 1800, start = performance.now();
+  const dec = +(el.dataset.dec || 0);
+  const fmt = v => v.toLocaleString('ko-KR', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  const tick = now => {
+    const p = Math.min((now - start) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(ease * target);
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+const cntObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('[data-count]').forEach(el => animCount(el, +el.dataset.count));
+      cntObs.unobserve(e.target);
+    }
+  });
+}, {threshold: 0.25});
+document.querySelectorAll('#stats').forEach(el => cntObs.observe(el));
+
+// ── MOBILE NAV ──
+function toggleMobileNav() {
+  const links = document.querySelector('.nav-links');
+  const open = links.classList.toggle('open');
+  document.querySelector('.nav-mobile-btn').setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => {
+  if (a.getAttribute('href') !== '#') document.querySelector('.nav-links').classList.remove('open');
+}));
+
+// ── HERO SCROLL-SCRUB ──
+(function () {
+  let ready = false;
+
+  const video   = document.getElementById('hero-video');
+  const wrapper = document.getElementById('hero-wrapper');
+  const phaseA  = document.getElementById('hero-phase-a');
+  const phaseB  = document.getElementById('hero-phase-b');
+  const phaseC  = document.getElementById('hero-phase-c');
+  const phaseD  = document.getElementById('hero-phase-d');
+  const phaseE  = document.getElementById('hero-phase-e');
+  const phaseF  = document.getElementById('hero-phase-f');
+  const phaseG  = document.getElementById('hero-phase-g');
+  const hint    = document.getElementById('scroll-hint');
+
+  function onReady() {
+    if (ready) return;
+    ready = true;
+    if (video) { video.loop = true; video.play().catch(()=>{}); }
+    const bar = document.getElementById('loader-bar'), pct = document.getElementById('loader-pct');
+    if (bar) bar.style.width = '100%';
+    if (pct) pct.textContent = '100%';
+    const ldr = document.getElementById('hero-loader');
+    if (ldr) { ldr.style.opacity = '0'; setTimeout(() => ldr.style.display = 'none', 700); }
+    updatePhases(0);
+    onScroll();
+  }
+
+  if (video) {
+    video.addEventListener('loadedmetadata', onReady);
+    video.addEventListener('canplay', onReady);
+    setTimeout(onReady, 4000);
+    video.load();
+  }
+
+  // ── fade helper ──
+  function fade(v, i0, i1, o0, o1) {
+    let op = 1;
+    if (i0 !== null) {
+      if (v <= i0) return 0;
+      if (v < i1)  op = (v - i0) / (i1 - i0);
+    }
+    if (o0 !== null) {
+      if (v >= o1) return 0;
+      if (v > o0)  op *= 1 - (v - o0) / (o1 - o0);
+    }
+    return Math.max(0, Math.min(1, op));
+  }
+  function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+
+  // ── phase update ──
+  function setPhase(el, op, ty) {
+    if (!el) return;
+    el.style.opacity = op;
+    el.style.transform = ty !== undefined ? `translateY(${ty}px)` : '';
+    el.style.pointerEvents = op > 0.05 ? 'auto' : 'none';
+  }
+  function updatePhases(p) {
+    setPhase(phaseA, fade(p, null, null, 0.07, 0.14), clamp((p-0.07)/0.07,0,1)*-40);
+    setPhase(phaseB, fade(p, 0.10, 0.18, 0.24, 0.32), clamp(1-(p-0.10)/0.08,0,1)*40);
+    setPhase(phaseC, fade(p, 0.28, 0.36, 0.42, 0.50), clamp(1-(p-0.28)/0.08,0,1)*40);
+    setPhase(phaseD, fade(p, 0.46, 0.54, 0.60, 0.68), clamp(1-(p-0.46)/0.08,0,1)*40);
+    setPhase(phaseE, fade(p, 0.64, 0.72, 0.78, 0.85), clamp(1-(p-0.64)/0.08,0,1)*40);
+    setPhase(phaseF, fade(p, 0.81, 0.88, 0.91, 0.96), clamp(1-(p-0.81)/0.07,0,1)*40);
+    setPhase(phaseG, fade(p, 0.92, 0.97, null, null), clamp(1-(p-0.92)/0.05,0,1)*40);
+    if (hint) hint.style.opacity = Math.max(0, 1 - window.scrollY / 100);
+  }
+
+  // ── scroll handler — 배경 영상은 더 이상 스크롤에 묶지 않고 그냥 자연스럽게 재생 ──
+  function onScroll() {
+    const maxScroll = Math.max(1, wrapper.offsetHeight - window.innerHeight);
+    const p = clamp(window.scrollY / maxScroll, 0, 1);
+    updatePhases(p);
+  }
+
+  window.addEventListener('scroll', onScroll, {passive: true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

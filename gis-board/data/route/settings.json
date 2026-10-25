@@ -1,0 +1,129 @@
+{
+  "_source": "C:\\wonjin\\naraees_dashboard\\modules\\system-settings\\system-settings.js (TABLES 배열, 하드코딩된 기본값)",
+  "_note": "이 값들은 system-settings.js의 TABLES 배열에 하드코딩된 초기(seed) 값입니다. 실제 운영 중인 대시보드는 이 기본값을 localStorage(STORAGE_KEY='nareaes_dashboard.system_settings.v1')에 로드한 뒤 사용자가 화면에서 수정/엑셀업로드한 값으로 덮어쓸 수 있습니다. 이 파일은 코드에 정의된 기본값만 담고 있으며, 브라우저 localStorage에 저장된 사용자 수정본은 파일 시스템에서 조회할 수 없어 반영되지 않았습니다.",
+  "unitHeatResidential": [
+    { "category": "아파트", "areaBand": "85㎡ 초과", "a": "41.9", "b": "38.6", "c": "35.2", "d": "33.0", "hotWater": "15" },
+    { "category": "아파트", "areaBand": "60-85㎡ 이하", "a": "43", "b": "39.4", "c": "36.2", "d": "33.7", "hotWater": "15" },
+    { "category": "아파트", "areaBand": "60㎡ 이하", "a": "44.7", "b": "41.1", "c": "37.6", "d": "35.2", "hotWater": "15" },
+    { "category": "연립주택", "areaBand": "85 초과", "a": "44.1", "b": "40.3", "c": "37.1", "d": "34.5", "hotWater": "15" },
+    { "category": "연립주택", "areaBand": "85 이하", "a": "46.9", "b": "42.8", "c": "39.5", "d": "36.8", "hotWater": "15" }
+  ],
+  "unitHeatGeneral": [
+    { "category": "근린생활시설", "a": "86", "b": "110", "avg": "98", "hotWater": "5" },
+    { "category": "근린공공시설", "a": "89", "b": "110", "avg": "99.5", "hotWater": "7" },
+    { "category": "종교시설", "a": "115", "b": "135", "avg": "125", "hotWater": "2" },
+    { "category": "노유자시설", "a": "86", "b": "105", "avg": "95.5", "hotWater": "7" },
+    { "category": "의료시설", "a": "105", "b": "125", "avg": "115", "hotWater": "25" },
+    { "category": "교육연구시설", "a": "89", "b": "115", "avg": "102", "hotWater": "5" },
+    { "category": "업무시설", "a": "86", "b": "115", "avg": "100.5", "hotWater": "7" },
+    { "category": "숙박시설", "a": "89", "b": "110", "avg": "99.5", "hotWater": "45" },
+    { "category": "판매시설", "a": "98", "b": "120", "avg": "109", "hotWater": "5" },
+    { "category": "위락시설 (특수목욕장)", "a": "110", "b": "120", "avg": "115", "hotWater": "80" },
+    { "category": "관람집회시설", "a": "115", "b": "135", "avg": "125", "hotWater": "2" },
+    { "category": "전시시설", "a": "115", "b": "135", "avg": "125", "hotWater": "2" },
+    { "category": "기타", "a": "사업자와 협의", "b": "", "avg": "", "hotWater": "" }
+  ],
+  "pipeHeatLoad": [
+    { "diameter": "25", "innerDiameter": "27.2", "velocity": "0.4", "heatingLoad": "0.054", "coolingLoad": "0.033" },
+    { "diameter": "32", "innerDiameter": "35.5", "velocity": "0.5", "heatingLoad": "0.11", "coolingLoad": "0.067" },
+    { "diameter": "40", "innerDiameter": "41.2", "velocity": "0.5", "heatingLoad": "0.163", "coolingLoad": "0.1" },
+    { "diameter": "50", "innerDiameter": "52.7", "velocity": "0.6", "heatingLoad": "0.314", "coolingLoad": "0.193" },
+    { "diameter": "65", "innerDiameter": "67.3", "velocity": "0.7", "heatingLoad": "0.6", "coolingLoad": "0.368" },
+    { "diameter": "80", "innerDiameter": "80.1", "velocity": "0.8", "heatingLoad": "0.951", "coolingLoad": "0.584" },
+    { "diameter": "100", "innerDiameter": "104.5", "velocity": "1", "heatingLoad": "1.92", "coolingLoad": "1.177" },
+    { "diameter": "125", "innerDiameter": "129.6", "velocity": "1.1", "heatingLoad": "3.386", "coolingLoad": "2.076" },
+    { "diameter": "150", "innerDiameter": "154.2", "velocity": "1.3", "heatingLoad": "5.348", "coolingLoad": "3.278" },
+    { "diameter": "200", "innerDiameter": "203.5", "velocity": "1.5", "heatingLoad": "11.078", "coolingLoad": "6.788" },
+    { "diameter": "250", "innerDiameter": "254.6", "velocity": "1.7", "heatingLoad": "19.927", "coolingLoad": "12.209" },
+    { "diameter": "300", "innerDiameter": "305.7", "velocity": "1.9", "heatingLoad": "32.161", "coolingLoad": "19.702" },
+    { "diameter": "350", "innerDiameter": "342.8", "velocity": "2.1", "heatingLoad": "43.391", "coolingLoad": "26.578" },
+    { "diameter": "400", "innerDiameter": "393.6", "velocity": "2.2", "heatingLoad": "62.259", "coolingLoad": "38.132" },
+    { "diameter": "450", "innerDiameter": "444.4", "velocity": "2.4", "heatingLoad": "85.474", "coolingLoad": "52.364" },
+    { "diameter": "500", "innerDiameter": "495.2", "velocity": "2.6", "heatingLoad": "113.363", "coolingLoad": "69.421" },
+    { "diameter": "550", "innerDiameter": "539.8", "velocity": "2.7", "heatingLoad": "141.949", "coolingLoad": "87.354" },
+    { "diameter": "600", "innerDiameter": "590.6", "velocity": "2.9", "heatingLoad": "179.449", "coolingLoad": "110.43" },
+    { "diameter": "650", "innerDiameter": "643", "velocity": "3", "heatingLoad": "223.934", "coolingLoad": "137.112" },
+    { "diameter": "700", "innerDiameter": "693.8", "velocity": "3.2", "heatingLoad": "272.972", "coolingLoad": "167.131" },
+    { "diameter": "750", "innerDiameter": "744.6", "velocity": "3.3", "heatingLoad": "328.102", "coolingLoad": "200.877" },
+    { "diameter": "800", "innerDiameter": "793.8", "velocity": "3.4", "heatingLoad": "387.547", "coolingLoad": "237.265" },
+    { "diameter": "850", "innerDiameter": "843", "velocity": "3.6", "heatingLoad": "453.086", "coolingLoad": "277.381" },
+    { "diameter": "900", "innerDiameter": "893.8", "velocity": "3.7", "heatingLoad": "527.674", "coolingLoad": "323.036" }
+  ],
+  "pipeUnitPriceDetail": [
+    { "diameter": "900", "npUsCost": "3694997", "npUsMaterial": "1203319", "npUsNdt": "130654", "npUsTotal": "5028970", "npUrCost": "5020618", "npUrMaterial": "1244671", "npUrNdt": "164597", "npUrTotal": "6429886", "pUsCost": "5319984", "pUsMaterial": "1207705", "pUsNdt": "223205", "pUsTotal": "6750894", "pUrCost": "7226169", "pUrMaterial": "1281010", "pUrNdt": "281289", "pUrTotal": "8788468", "steelPipeJacking": "11988569", "riverCrossing": "9707781", "riverLongitudinal": "2005351" },
+    { "diameter": "850", "npUsCost": "3649477", "npUsMaterial": "1186739", "npUsNdt": "123895", "npUsTotal": "4960111", "npUrCost": "4905819", "npUrMaterial": "1228091", "npUrNdt": "156083", "npUrTotal": "6289993", "pUsCost": "5255029", "pUsMaterial": "1191125", "pUsNdt": "210327", "pUsTotal": "6656481", "pUrCost": "7061726", "pUrMaterial": "1264430", "pUrNdt": "265062", "pUrTotal": "8591218", "steelPipeJacking": "11988569", "riverCrossing": "9707781", "riverLongitudinal": "2005351" },
+    { "diameter": "800", "npUsCost": "3529982", "npUsMaterial": "1007645", "npUsNdt": "116011", "npUsTotal": "4653638", "npUrCost": "4717067", "npUrMaterial": "1042536", "npUrNdt": "146150", "npUrTotal": "5905753", "pUsCost": "4988281", "pUsMaterial": "1011346", "pUsNdt": "198525", "pUsTotal": "6198152", "pUrCost": "6663540", "pUrMaterial": "1073197", "pUrNdt": "250185", "pUrTotal": "7986922", "steelPipeJacking": "11976369", "riverCrossing": "9293135", "riverLongitudinal": "1835572" },
+    { "diameter": "750", "npUsCost": "3445714", "npUsMaterial": "898651", "npUsNdt": "108127", "npUsTotal": "4452492", "npUrCost": "4585627", "npUrMaterial": "931415", "npUrNdt": "136217", "npUrTotal": "5653259", "pUsCost": "4858128", "pUsMaterial": "902126", "pUsNdt": "185646", "pUsTotal": "5945900", "pUrCost": "6463136", "pUrMaterial": "960207", "pUrNdt": "233957", "pUrTotal": "7657300", "steelPipeJacking": "11948002", "riverCrossing": "9093749", "riverLongitudinal": "1752449" },
+    { "diameter": "700", "npUsCost": "3378862", "npUsMaterial": "827372", "npUsNdt": "100243", "npUsTotal": "4306477", "npUrCost": "4483435", "npUrMaterial": "855586", "npUrNdt": "126286", "npUrTotal": "5465307", "pUsCost": "4743252", "pUsMaterial": "830364", "pUsNdt": "172769", "pUsTotal": "5746385", "pUrCost": "6291748", "pUrMaterial": "880379", "pUrNdt": "217729", "pUrTotal": "7389856", "steelPipeJacking": "11952974", "riverCrossing": "8866508", "riverLongitudinal": "1673734" },
+    { "diameter": "650", "npUsCost": "3254550", "npUsMaterial": "774060", "npUsNdt": "93484", "npUsTotal": "4122094", "npUrCost": "4366068", "npUrMaterial": "800498", "npUrNdt": "117771", "npUrTotal": "5284337", "pUsCost": "4565196", "pUsMaterial": "776864", "pUsNdt": "160965", "pUsTotal": "5503025", "pUrCost": "6122285", "pUrMaterial": "823731", "pUrNdt": "202853", "pUrTotal": "7148869", "steelPipeJacking": "11881954", "riverCrossing": "8719682", "riverLongitudinal": "1602827" },
+    { "diameter": "600", "npUsCost": "3151019", "npUsMaterial": "700143", "npUsNdt": "86727", "npUsTotal": "3937889", "npUrCost": "3960944", "npUrMaterial": "870497", "npUrNdt": "109258", "npUrTotal": "4940699", "pUsCost": "4483030", "pUsMaterial": "710700", "pUsNdt": "149160", "pUsTotal": "5342890", "pUrCost": "5633444", "pUrMaterial": "805170", "pUrNdt": "187976", "pUrTotal": "6626590", "steelPipeJacking": "11882733", "riverCrossing": "8532137", "riverLongitudinal": "1525994" },
+    { "diameter": "550", "npUsCost": "3054019", "npUsMaterial": "639812", "npUsNdt": "78842", "npUsTotal": "3772673", "npUrCost": "3828382", "npUrMaterial": "771942", "npUrNdt": "99325", "npUrTotal": "4699649", "pUsCost": "4318084", "pUsMaterial": "648059", "pUsNdt": "136284", "pUsTotal": "5102427", "pUrCost": "5411147", "pUrMaterial": "722935", "pUrNdt": "171749", "pUrTotal": "6305831", "steelPipeJacking": "11890885", "riverCrossing": "8172424", "riverLongitudinal": "1391674" },
+    { "diameter": "500", "npUsCost": "2922049", "npUsMaterial": "507874", "npUsNdt": "72083", "npUsTotal": "3502006", "npUrCost": "3672519", "npUrMaterial": "616909", "npUrNdt": "90810", "npUrTotal": "4380238", "pUsCost": "4103776", "pUsMaterial": "514855", "pUsNdt": "123407", "pUsTotal": "4742038", "pUrCost": "5156025", "pUrMaterial": "581506", "pUrNdt": "155521", "pUrTotal": "5893052", "steelPipeJacking": "11872843", "riverCrossing": "8160018", "riverLongitudinal": "1389561" },
+    { "diameter": "450", "npUsCost": "2839430", "npUsMaterial": "427627", "npUsNdt": "64200", "npUsTotal": "3331257", "npUrCost": "3557844", "npUrMaterial": "512649", "npUrNdt": "80879", "npUrTotal": "4151372", "pUsCost": "3957667", "pUsMaterial": "433136", "pUsNdt": "110529", "pUsTotal": "4501332", "pUrCost": "4957351", "pUrMaterial": "486922", "pUrNdt": "139291", "pUrTotal": "5583564", "steelPipeJacking": "11841793", "riverCrossing": "7864808", "riverLongitudinal": "1272011" },
+    { "diameter": "400", "npUsCost": "2750331", "npUsMaterial": "383149", "npUsNdt": "57442", "npUsTotal": "3190922", "npUrCost": "3453147", "npUrMaterial": "455028", "npUrNdt": "72365", "npUrTotal": "3980540", "pUsCost": "3798766", "pUsMaterial": "383869", "pUsNdt": "98725", "pUsTotal": "4281360", "pUrCost": "4767902", "pUrMaterial": "433066", "pUrNdt": "124416", "pUrTotal": "5325384", "steelPipeJacking": "5787081", "riverCrossing": "7499403", "riverLongitudinal": "1173784" },
+    { "diameter": "350", "npUsCost": "2662430", "npUsMaterial": "327600", "npUsNdt": "49557", "npUsTotal": "3039587", "npUrCost": "3329866", "npUrMaterial": "395403", "npUrNdt": "62431", "npUrTotal": "3787700", "pUsCost": "3654253", "pUsMaterial": "332062", "pUsNdt": "85847", "pUsTotal": "4072162", "pUrCost": "4568796", "pUrMaterial": "381221", "pUrNdt": "108188", "pUrTotal": "5058205", "steelPipeJacking": "5769394", "riverCrossing": "7120767", "riverLongitudinal": "1066967" },
+    { "diameter": "300", "npUsCost": "2587590", "npUsMaterial": "270931", "npUsNdt": "45052", "npUsTotal": "2903573", "npUrCost": "3227546", "npUrMaterial": "309918", "npUrNdt": "56755", "npUrTotal": "3594219", "pUsCost": "3528914", "pUsMaterial": "273325", "pUsNdt": "77262", "pUsTotal": "3879501", "pUrCost": "4400202", "pUrMaterial": "305947", "pUrNdt": "97367", "pUrTotal": "4803516", "steelPipeJacking": "5730601", "riverCrossing": "6987463", "riverLongitudinal": "1005527" },
+    { "diameter": "250", "npUsCost": "2476020", "npUsMaterial": "236741", "npUsNdt": "43342", "npUsTotal": "2756103", "npUrCost": "3094780", "npUrMaterial": "262640", "npUrNdt": "54601", "npUrTotal": "3412021", "pUsCost": "3286321", "pUsMaterial": "231272", "pUsNdt": "75080", "pUsTotal": "3592673", "pUrCost": "4106206", "pUrMaterial": "259768", "pUrNdt": "94619", "pUrTotal": "4460593", "steelPipeJacking": "5726434", "riverCrossing": "6774940", "riverLongitudinal": "963816" },
+    { "diameter": "200", "npUsCost": "2399674", "npUsMaterial": "186102", "npUsNdt": "39085", "npUsTotal": "2624861", "npUrCost": "3147579", "npUrMaterial": "230108", "npUrNdt": "49240", "npUrTotal": "3426927", "pUsCost": "3169203", "pUsMaterial": "183368", "pUsNdt": "70180", "pUsTotal": "3422751", "pUrCost": "4155556", "pUrMaterial": "232644", "pUrNdt": "88444", "pUrTotal": "4476644", "steelPipeJacking": "5685114", "riverCrossing": "6595341", "riverLongitudinal": "888552" },
+    { "diameter": "150", "npUsCost": "2336162", "npUsMaterial": "136753", "npUsNdt": "71834", "npUsTotal": "2544749", "npUrCost": "3150623", "npUrMaterial": "171475", "npUrNdt": "90496", "npUrTotal": "3412594", "pUsCost": "3065518", "pUsMaterial": "134760", "pUsNdt": "122843", "pUsTotal": "3323121", "pUrCost": "4132872", "pUrMaterial": "173484", "pUrNdt": "154810", "pUrTotal": "4461166", "steelPipeJacking": "5679369", "riverCrossing": "6617912", "riverLongitudinal": "771488" },
+    { "diameter": "125", "npUsCost": "2300678", "npUsMaterial": "125910", "npUsNdt": "71834", "npUsTotal": "2498422", "npUrCost": "2715653", "npUrMaterial": "135362", "npUrNdt": "90496", "npUrTotal": "2941511", "pUsCost": "3004278", "pUsMaterial": "110142", "pUsNdt": "122843", "pUsTotal": "3237263", "pUrCost": "3544976", "pUrMaterial": "136669", "pUrNdt": "154810", "pUrTotal": "3836455", "steelPipeJacking": "5657945", "riverCrossing": "6617912", "riverLongitudinal": "771488" },
+    { "diameter": "100", "npUsCost": "2274822", "npUsMaterial": "122983", "npUsNdt": "71834", "npUsTotal": "2469639", "npUrCost": "2713330", "npUrMaterial": "148070", "npUrNdt": "90496", "npUrTotal": "2951896", "pUsCost": "2960219", "pUsMaterial": "110220", "pUsNdt": "122843", "pUsTotal": "3193282", "pUrCost": "3529667", "pUrMaterial": "150387", "pUrNdt": "154810", "pUrTotal": "3834864", "steelPipeJacking": "5655679", "riverCrossing": "6582779", "riverLongitudinal": "747327" },
+    { "diameter": "80", "npUsCost": "1434812", "npUsMaterial": "100859", "npUsNdt": "71311", "npUsTotal": "1606982", "npUrCost": "1713163", "npUrMaterial": "122074", "npUrNdt": "89839", "npUrTotal": "1925076", "pUsCost": "2884142", "pUsMaterial": "90061", "pUsNdt": "121950", "pUsTotal": "3096153", "pUrCost": "3442512", "pUrMaterial": "123950", "pUrNdt": "153684", "pUrTotal": "3720146", "steelPipeJacking": "-", "riverCrossing": "6539870", "riverLongitudinal": "709217" },
+    { "diameter": "65", "npUsCost": "1413535", "npUsMaterial": "89517", "npUsNdt": "95083", "npUsTotal": "1598135", "npUrCost": "1682582", "npUrMaterial": "108666", "npUrNdt": "119786", "npUrTotal": "1911034", "pUsCost": "2853686", "pUsMaterial": "79765", "pUsNdt": "162599", "pUsTotal": "3096050", "pUrCost": "3395708", "pUrMaterial": "110247", "pUrNdt": "204912", "pUrTotal": "3710867", "steelPipeJacking": "-", "riverCrossing": "6505326", "riverLongitudinal": "689744" },
+    { "diameter": "50", "npUsCost": "1394840", "npUsMaterial": "78707", "npUsNdt": "95083", "npUsTotal": "1568630", "npUrCost": "1652333", "npUrMaterial": "95146", "npUrNdt": "119786", "npUrTotal": "1867265", "pUsCost": "2828986", "pUsMaterial": "70331", "pUsNdt": "162599", "pUsTotal": "3061916", "pUrCost": "3350104", "pUrMaterial": "96442", "pUrNdt": "204912", "pUrTotal": "3651458", "steelPipeJacking": "-", "riverCrossing": "6490802", "riverLongitudinal": "674194" },
+    { "diameter": "40", "npUsCost": "1373062", "npUsMaterial": "61579", "npUsNdt": "71311", "npUsTotal": "1505952", "npUrCost": "1625540", "npUrMaterial": "74034", "npUrNdt": "89839", "npUrTotal": "1789413", "pUsCost": "2792228", "pUsMaterial": "55244", "pUsNdt": "121950", "pUsTotal": "2969422", "pUrCost": "3304553", "pUrMaterial": "75184", "pUrNdt": "153684", "pUrTotal": "3533421", "steelPipeJacking": "-", "riverCrossing": "6477698", "riverLongitudinal": "661530" },
+    { "diameter": "32", "npUsCost": "1367558", "npUsMaterial": "60528", "npUsNdt": "71311", "npUsTotal": "1499397", "npUrCost": "1617134", "npUrMaterial": "72811", "npUrNdt": "89839", "npUrTotal": "1779784", "pUsCost": "2784103", "pUsMaterial": "54283", "pUsNdt": "121950", "pUsTotal": "2960336", "pUrCost": "3291095", "pUrMaterial": "73992", "pUrNdt": "153684", "pUrTotal": "3518771", "steelPipeJacking": "-", "riverCrossing": "6494367", "riverLongitudinal": "659826" },
+    { "diameter": "25", "npUsCost": "1348185", "npUsMaterial": "61579", "npUsNdt": "71311", "npUsTotal": "1481075", "npUrCost": "1594226", "npUrMaterial": "74034", "npUrNdt": "89839", "npUrTotal": "1758099", "pUsCost": "2730953", "pUsMaterial": "55244", "pUsNdt": "121949", "pUsTotal": "2908146", "pUrCost": "3228266", "pUrMaterial": "75184", "pUrNdt": "153682", "pUrTotal": "3457132", "steelPipeJacking": "-", "riverCrossing": "-", "riverLongitudinal": "-" },
+    { "diameter": "20", "npUsCost": "1347990", "npUsMaterial": "60528", "npUsNdt": "71311", "npUsTotal": "1479829", "npUrCost": "1593994", "npUrMaterial": "72811", "npUrNdt": "89839", "npUrTotal": "1756644", "pUsCost": "2729289", "pUsMaterial": "54283", "pUsNdt": "121949", "pUsTotal": "2905521", "pUrCost": "3226300", "pUrMaterial": "73992", "pUrNdt": "153682", "pUrTotal": "3453974", "steelPipeJacking": "-", "riverCrossing": "-", "riverLongitudinal": "-" }
+  ],
+  "avgUnitPriceRange": [
+    { "pipeType": "주/분기배관", "minDiameter": "300", "maxDiameter": "500" },
+    { "pipeType": "인입배관", "minDiameter": "100", "maxDiameter": "250" }
+  ],
+  "budgetRatio": [
+    { "category": "도로", "ratio": "70" },
+    { "category": "택지", "ratio": "60" }
+  ],
+  "regionCode": [
+    { "region": "남양주", "code": "A" },
+    { "region": "구리", "code": "B" },
+    { "region": "하남", "code": "B" },
+    { "region": "서울", "code": "C" },
+    { "region": "성남", "code": "C" }
+  ],
+  "regionSetting": [
+    { "region": "하남", "subregions": "하남, 위례, 감일, 교산" },
+    { "region": "서울", "subregions": "강동, 송파" },
+    { "region": "성남", "subregions": "성남" },
+    { "region": "남양주", "subregions": "진접2, 양정, 퇴계원" },
+    { "region": "구리", "subregions": "구리토평2, 구리재개발" }
+  ],
+  "demandRatio": [
+    { "category": "공동주택", "ratio": "100", "remark": "아파트, 주상복합(주거)" },
+    { "category": "공공시설", "ratio": "100", "remark": "공공청사, 우체국, 경찰서, 소방서 등" },
+    { "category": "업무시설", "ratio": "63", "remark": "업무시설, 도시지원시설 등" },
+    { "category": "상업시설", "ratio": "59", "remark": "근린, 일반, 중심상업, 주상복합" }
+  ],
+  "heatingAreaRatio": [
+    { "category": "민간분양", "ratio": "95", "remark": "아파트, 주상복합(주거), 공공분양" },
+    { "category": "임대분양", "ratio": "80", "remark": "아파트" },
+    { "category": "상업시설", "ratio": "70", "remark": "근린·일반·중심상업, 주상복합(주거제외) 등" },
+    { "category": "업무시설", "ratio": "84", "remark": "업무시설, 도시지원시설 등" },
+    { "category": "교육연구", "ratio": "89", "remark": "학교, 교육원, 직업훈련소 등" },
+    { "category": "공공시설", "ratio": "84", "remark": "공공청사, 우체국, 경찰서, 소방서 등" },
+    { "category": "의료시설", "ratio": "96", "remark": "병원" },
+    { "category": "복지시설", "ratio": "100", "remark": "노유자시설 등" },
+    { "category": "임대주택", "ratio": "80", "remark": "-" },
+    { "category": "열공급설비", "ratio": "84", "remark": "열공급설비" }
+  ],
+  "unitCooling": [
+    { "category": "판매시설", "value": "154" },
+    { "category": "백화점", "value": "194" },
+    { "category": "교육연구시설", "value": "105" },
+    { "category": "업무시설", "value": "114" },
+    { "category": "숙박시설", "value": "129" },
+    { "category": "위락시설", "value": "141" },
+    { "category": "방송국 및 촬영소", "value": "265" },
+    { "category": "기타", "value": "" }
+  ]
+}
