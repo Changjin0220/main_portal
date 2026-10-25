@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.bak
 *.bak_*
+portal.log
+
+# 업무 데이터 — PC/VM마다 따로 둔다(git pull로 VM 데이터가 덮어써지지 않게)
+data/
